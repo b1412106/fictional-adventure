@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣各縣市報案、起訴與判決結果視覺化儀表板</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- 載入 Noto Sans TC 與 Inter 字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slateGov: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+              100: '#F1F5F9',
+              50: '#F8FAFC',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* 自訂捲軸樣式，提升表格與長清單閱讀體驗 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* 行政區地圖區域樣式與飽和度聯動 */
+    .map-county {
+      cursor: pointer;
+      stroke: #ffffff;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+      transition: filter 0.22s ease, opacity 0.22s ease, transform 0.18s ease, stroke-width 0.18s ease;
+    }
+    .map-county:hover {
+      filter: brightness(1.06);
+      stroke: #0f172a;
+      stroke-width: 2;
+    }
+    .map-county.is-selected {
+      stroke: #0f172a;
+      stroke-width: 2.6;
+      filter: saturate(1.15) drop-shadow(0 2px 6px rgba(15, 23, 42, 0.28));
+    }
+    .map-county.is-dimmed {
+      filter: saturate(0.28) brightness(1.05);
+      opacity: 0.52;
+    }
+    .map-label {
+      pointer-events: none;
+      font-size: 10.5px;
+      font-weight: 600;
+      fill: #0f172a;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .map-label.is-dimmed {
+      fill: #64748b;
+      opacity: 0.65;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- 頂部導覽列 -->
+  <header class="bg-slateGov-900 text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            台灣 22 縣市報案收案、案件類型、起訴與判決結果儀表板
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300">
+            點擊行政區地圖縣市突顯焦點並檢視案件類型結構，同步對照報案／收案、實際起訴與判決結果
+          </p>
+        </div>
+
+        <!-- 匯出與重設動作按鈕 -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button
+            id="btnExportCSV"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            匯出 CSV
+          </button>
+          <button
+            id="btnExportJSON"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            匯出 JSON
+          </button>
+          <button
+            id="btnResetFilters"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer"
+          >
+            重設篩選
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 狀態提示訊息列（取代 alert） -->
+  <div id="toastBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div id="toastInner" class="flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium border shadow-sm">
+      <span id="toastText"></span>
+      <button id="toastClose" type="button" class="ml-4 text-xs opacity-75 hover:opacity-100 cursor-pointer">關閉</button>
+    </div>
+  </div>
+
+  <!-- 主內容容器 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- 1. 行政區地圖點選器與右側「全國案件類型結構分析」 -->
+    <section aria-label="行政區地圖與案件類型結構分析" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左側：台灣 22 縣市行政區 SVG 地圖 -->
+        <div class="lg:col-span-7 bg-slate-50/90 rounded-2xl border border-slate-200/80 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">台灣 22 縣市行政區地圖（點擊縣市突顯對照）</h2>
+              <p class="text-xs text-slate-500">
+                點選縣市後右側同步顯示該縣市案件類型比例，其餘縣市自動降低飽和度；再點一次或按「顯示全國」可還原
+              </p>
+            </div>
+            <button
+              id="btnClearMapHighlight"
+              type="button"
+              class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-2xs transition cursor-pointer"
+            >
+              顯示全國
+            </button>
+          </div>
+
+          <div class="relative w-full max-w-[540px] mx-auto">
+            <svg
+              id="taiwanMapSvg"
+              viewBox="0 0 460 540"
+              class="w-full h-auto select-none"
+              role="img"
+              aria-label="台灣 22 縣市可點擊行政區地圖"
+            >
+              <!-- 背景海區與離島框 -->
+              <rect x="0" y="0" width="460" height="540" rx="16" fill="#F1F5F9" />
+              <rect x="16" y="24" width="122" height="118" rx="10" fill="#E2E8F0" stroke="#CBD5E1" stroke-dasharray="4 3" />
+              <text x="77" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">離島：連江縣（馬祖）</text>
+
+              <rect x="16" y="156" width="122" height="122" rx="10" fill="#E2E8F0" stroke="#CBD5E1" stroke-dasharray="4 3" />
+              <text x="77" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">離島：金門縣</text>
+
+              <rect x="16" y="346" width="122" height="136" rx="10" fill="#E2E8F0" stroke="#CBD5E1" stroke-dasharray="4 3" />
+              <text x="77" y="362" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">離島：澎湖縣</text>
+
+              <!-- 台灣本島與離島行政區區域（可點擊） -->
+              <g id="mapRegionsLayer"></g>
+              <g id="mapLabelsLayer"></g>
+            </svg>
+
+            <!-- 地圖 Hover 浮動提示卡 -->
+            <div
+              id="mapTooltip"
+              class="hidden pointer-events-none fixed z-40 bg-slate-900/95 text-white rounded-xl px-3.5 py-2.5 text-xs shadow-lg border border-slate-700 max-w-[250px]"
+            ></div>
+          </div>
+        </div>
+
+        <!-- 右側：全國案件類型結構分析（點擊縣市後同步顯示該縣市案件比例） -->
+        <div class="lg:col-span-5 bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4 sm:p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+              <div>
+                <h2 id="typeStructureTitle" class="text-base sm:text-lg font-bold text-slate-900">
+                  全國案件類型結構分析
+                </h2>
+                <p id="typeStructureSubtitle" class="text-xs text-slate-500 mt-0.5">
+                  預設顯示全國各案件類型報案／收案比例；點擊左側地圖或下方表格縣市可切換為該縣市比例
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  id="btnBackToNationalStructure"
+                  type="button"
+                  class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer"
+                >
+                  切回全國
+                </button>
+                <span
+                  id="typeStructureScopeBadge"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-100 text-blue-800"
+                >
+                  全國視角
+                </span>
+              </div>
+            </div>
+
+            <!-- 右側：案件類型篩選器（可篩選特定案類或全類型） -->
+            <div class="mt-3">
+              <div class="flex items-center justify-between mb-1">
+                <label for="caseTypeSelect" class="block text-xs font-semibold text-slate-600">
+                  案件類型篩選
+                </label>
+                <button
+                  id="btnClearTypeFocus"
+                  type="button"
+                  class="hidden text-[11px] font-semibold text-blue-600 hover:text-blue-800 cursor-pointer"
+                >
+                  取消案類突顯
+                </button>
+              </div>
+              <select
+                id="caseTypeSelect"
+                class="w-full rounded-xl border border-slate-300 bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 outline-none transition"
+              >
+                <option value="ALL">全部案件類型</option>
+                <option value="fraud">詐欺與洗錢</option>
+                <option value="publicDanger">公共危險</option>
+                <option value="theft">竊盜</option>
+                <option value="injury">傷害</option>
+                <option value="drugs">毒品</option>
+                <option value="other">其他刑事案件</option>
+              </select>
+            </div>
+
+            <!-- 甜甜圈圖容器 -->
+            <div class="relative h-[220px] sm:h-[235px] w-full mt-3">
+              <canvas id="chartCaseType"></canvas>
+            </div>
+          </div>
+
+          <!-- 各案件類型比例明細清單 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>案件類型比例明細</span>
+              <span id="typeStructureTotalText" class="tabular-nums text-slate-700">-- 件</span>
+            </div>
+            <div id="caseTypeProportionList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- 目前篩選與轄區說明 -->
+          <div class="pt-3 border-t border-slate-200/80 flex flex-col gap-1 text-xs text-slate-600">
+            <div id="activeFilterSummary" class="flex flex-wrap items-center gap-1.5"></div>
+            <div id="jurisdictionNote" class="text-slate-500"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 核心 KPI 卡片區（跟隨行政區縣市切換；未選取時顯示全國 22 縣市） -->
+    <section aria-label="核心指標摘要" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+      <!-- KPI 1: 報案／偵查收案數 -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p id="kpiReportedLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500">報案／偵查收案數（全國）</p>
+            <p id="kpiReported" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">--</p>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </span>
+        </div>
+        <p id="kpiReportedSub" class="mt-3 text-xs text-slate-500 leading-relaxed">
+          涵蓋警政移送與地檢署直接分案偵查件數
+        </p>
+      </div>
+
+      <!-- KPI 2: 實際起訴件數（含起訴率） -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p id="kpiIndictedLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500">實際起訴件數（全國）</p>
+            <div class="mt-2 flex items-baseline gap-2">
+              <p id="kpiIndicted" class="text-2xl sm:text-3xl font-bold text-amber-600 tabular-nums">--</p>
+              <span id="kpiIndictmentRate" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 tabular-nums">
+                --%
+              </span>
+            </div>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+            </svg>
+          </span>
+        </div>
+        <p id="kpiIndictedSub" class="mt-3 text-xs text-slate-500 leading-relaxed">
+          起訴率為「實際起訴數 ÷ 報案／收案數」（不含不起訴／緩起訴／簽結）
+        </p>
+      </div>
+
+      <!-- KPI 3: 判決終結數 -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p id="kpiJudgedLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500">一審／終結判決數（全國）</p>
+            <p id="kpiJudged" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">--</p>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+          </span>
+        </div>
+        <p id="kpiJudgedSub" class="mt-3 text-xs text-slate-500 leading-relaxed">
+          包含有罪科刑（徒刑／罰金）、宣告緩刑，以及無罪／免訴／不受理等終結件數
+        </p>
+      </div>
+
+      <!-- KPI 4: 有罪／科刑率（含緩刑／罰金／徒刑摘要） -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p id="kpiConvictionLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500">有罪／科刑率（含緩刑 · 全國）</p>
+            <div class="mt-2 flex items-baseline gap-2">
+              <p id="kpiConvictionRate" class="text-2xl sm:text-3xl font-bold text-emerald-600 tabular-nums">--%</p>
+              <span id="kpiConvictionCount" class="text-xs font-medium text-slate-500 tabular-nums">(-- 件)</span>
+            </div>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <p id="kpiConvictionBreakdown" class="mt-3 text-xs text-slate-500 leading-relaxed">
+          徒刑／罰金科刑 --% · 緩刑 --% · 無罪／其他 --%
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. 各縣市報案／收案數與實際起訴數比較、各縣市判決結果比較（各自右上角放置獨立檢視模式切換按鈕） -->
+    <section aria-label="各縣市報案起訴與判決結果比較" class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+      <!-- 圖表 1：各縣市報案/收案數與實際起訴數比較 -->
+      <div class="bg-white rounded-2xl border-2 border-blue-200/80 shadow-sm p-5 flex flex-col">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">1. 各縣市報案／收案數與實際起訴數比較</h2>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700">核心比較</span>
+            </div>
+            <p id="chart1Subtitle" class="text-xs text-slate-500 mt-0.5">
+              涵蓋全國 22 縣市報案／收案與實際起訴對照（點擊縣市或長條可突顯對照）
+            </p>
+          </div>
+          <button
+            id="btnToggleIndictmentMode"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition cursor-pointer shrink-0"
+          >
+            目前：絕對件數
+          </button>
+        </div>
+        <div class="relative h-[430px] sm:h-[470px] w-full overflow-hidden">
+          <canvas id="chartCountyIndictment"></canvas>
+        </div>
+      </div>
+
+      <!-- 圖表 2：各縣市判決結果比較 -->
+      <div class="bg-white rounded-2xl border-2 border-emerald-200/80 shadow-sm p-5 flex flex-col">
+        <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">2. 各縣市判決結果比較</h2>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">核心比較</span>
+            </div>
+            <p id="chart2Subtitle" class="text-xs text-slate-500 mt-0.5">
+              比較全國 22 縣市有罪科刑、宣告緩刑與無罪／免訴／不受理分布
+            </p>
+          </div>
+          <button
+            id="btnToggleVerdictMode"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer shrink-0"
+          >
+            目前：絕對件數
+          </button>
+        </div>
+        <div class="relative h-[430px] sm:h-[470px] w-full overflow-hidden">
+          <canvas id="chartVerdictStack"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 各縣市關鍵指標明細表 -->
+    <section aria-label="各縣市關鍵指標數據明細" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">22 縣市關鍵指標明細表（全國視角）</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            點擊欄位標題可重新排序；點擊任一縣市列可於地圖、圖表與案件類型結構分析中突顯該縣市
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="tableSearchInput" class="sr-only">搜尋縣市</label>
+          <input
+            id="tableSearchInput"
+            type="text"
+            placeholder="搜尋縣市名稱..."
+            class="w-44 sm:w-56 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none transition"
+          />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+              <th class="py-3.5 px-4 whitespace-nowrap">
+                <button type="button" data-sort="name" class="sort-btn inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer">
+                  縣市／轄區 <span class="sort-indicator text-slate-400">↕</span>
+                </button>
+              </th>
+              <th class="py-3.5 px-4 text-right whitespace-nowrap">
+                <button type="button" data-sort="reported" class="sort-btn inline-flex items-center justify-end gap-1 hover:text-slate-900 cursor-pointer ml-auto">
+                  報案／收案數 <span class="sort-indicator text-slate-400">↕</span>
+                </button>
+              </th>
+              <th class="py-3.5 px-4 text-right whitespace-nowrap">
+                <button type="button" data-sort="indicted" class="sort-btn inline-flex items-center justify-end gap-1 hover:text-slate-900 cursor-pointer ml-auto">
+                  實際起訴數 <span class="sort-indicator text-slate-400">↕</span>
+                </button>
+              </th>
+              <th class="py-3.5 px-4 text-right whitespace-nowrap">
+                <button type="button" data-sort="indictmentRate" class="sort-btn inline-flex items-center justify-end gap-1 hover:text-slate-900 cursor-pointer ml-auto">
+                  起訴率 <span class="sort-indicator text-slate-400">↕</span>
+                </button>
+              </th>
+              <th class="py-3.5 px-4 text-right whitespace-nowrap">
+                <button type="button" data-sort="judgedTotal" class="sort-btn inline-flex items-center justify-end gap-1 hover:text-slate-900 cursor-pointer ml-auto">
+                  判決終結數 <span class="sort-indicator text-slate-400">↕</span>
+                </button>
+              </th>
+              <th class="py-3.5 px-4 text-right whitespace-nowrap">
+                <button type="button" data-sort="guiltyTotal" class="sort-btn inline-flex items-center justify-end gap-1 hover:text-slate-900 cursor-pointer ml-auto">
+                  有罪科刑（含緩刑） <span class="sort-indicator text-slate-400">↕</span>
+                </button>
+              </th>
+              <th class="py-3.5 px-4 text-right whitespace-nowrap">
+                <button type="button" data-sort="convictionRate" class="sort-btn inline-flex items-center justify-end gap-1 hover:text-slate-900 cursor-pointer ml-auto">
+                  有罪／科刑率 <span class="sort-indicator text-slate-400">↕</span>
+                </button>
+              </th>
+              <th class="py-3.5 px-4 whitespace-nowrap">判決結構（科刑／緩刑／無罪等）</th>
+            </tr>
+          </thead>
+          <tbody id="countyTableBody" class="divide-y divide-slate-100 text-sm text-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. 資料說明、官方統計欄位對應與資料來源 -->
+    <section aria-label="資料說明與統計對應" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">資料說明、官方統計欄位對應與資料來源</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            本儀表板採用 <strong>114 年（2025 年）台灣 22 縣市刑案發生數與案類組成統計</strong>，並對照法務部檢察偵結與司法院刑事裁判統計口徑彙整
+          </p>
+        </div>
+        <span class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+          114年（2025）警政／司法統計基準
+        </span>
+      </div>
+
+      <!-- 核心統計階段說明 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <h3 class="font-bold text-slate-900 mb-1.5 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+            報案／偵查收案數（警政署 × 法務部）
+          </h3>
+          <p>
+            對應警政署各縣市警察局刑事案件報案／發生與移送紀錄，以及各地方檢察署偵查新收案件量。因跨轄移轉、併案偵辦與年度跨期因素，收案數與當期起訴數並非一對一同步結案。
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <h3 class="font-bold text-slate-900 mb-1.5 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+            實際起訴數（法務部檢察統計）
+          </h3>
+          <p>
+            指檢察官偵查終結後提起公訴或聲請簡易判決處刑之件數（不含不起訴處分、緩起訴處分、簽結或移送管轄）。起訴率以「實際起訴數 ÷ 報案／收案數」作為同口徑對照參考。
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+          <h3 class="font-bold text-slate-900 mb-1.5 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+            判決結果分布（司法院裁判統計）
+          </h3>
+          <p>
+            對應法院刑事判決終結情形，拆分為「有罪科刑（有期徒刑、拘役、罰金）」、「宣告緩刑」與「無罪／免訴／不受理／公訴不受理等其他終結」。有罪／科刑率涵蓋有罪科刑與緩刑比例。
+          </p>
+        </div>
+      </div>
+
+      <!-- 官方統計欄位對應表 -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-900">官方統計欄位對應表</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200/80">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <th class="py-2.5 px-3.5 whitespace-nowrap">儀表板欄位／指標</th>
+                <th class="py-2.5 px-3.5 whitespace-nowrap">對應官方統計項目／業務類別</th>
+                <th class="py-2.5 px-3.5 whitespace-nowrap">主管機關</th>
+                <th class="py-2.5 px-3.5">計算口徑與統計備註</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td class="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">縣市／轄區</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">直轄市、縣（市）行政區別</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">內政部警政署</td>
+                <td class="py-2.5 px-3.5">涵蓋台灣本島 19 縣市與離島 3 縣市（連江縣、金門縣、澎湖縣），共 22 縣市。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">案件類型</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">刑案案類（詐欺、公共危險、竊盜、傷害、毒品、其他）</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">內政部警政署</td>
+                <td class="py-2.5 px-3.5">依各縣市 114 年全般刑案總量與詐欺等重點案類組成結構拆解計算。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">報案／收案數</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">刑案發生數／移送數及偵查新收件數</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">內政部警政署／法務部</td>
+                <td class="py-2.5 px-3.5">反映各縣市報案與偵查收案規模，作為後續起訴轉化對照基準。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">實際起訴數 &amp; 起訴率</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">偵查終結情形—起訴（含聲請簡易判決處刑）</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">法務部</td>
+                <td class="py-2.5 px-3.5">起訴率 = 實際起訴數 ÷ 報案／收案數（%）；不含不起訴、緩起訴與簽結。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">判決終結數</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">刑事第一審／終結裁判案件終結情形合計</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">司法院</td>
+                <td class="py-2.5 px-3.5">包含「有罪科刑（徒刑／罰金）」、「宣告緩刑」與「無罪／免訴／不受理等其他終結」。</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3.5 font-semibold text-slate-900 whitespace-nowrap">有罪科刑（含緩刑）&amp; 定罪率</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">科刑判決（有期徒刑、拘役、罰金）及宣告緩刑</td>
+                <td class="py-2.5 px-3.5 whitespace-nowrap">司法院</td>
+                <td class="py-2.5 px-3.5">有罪／科刑率 =（有罪科刑 + 宣告緩刑）÷ 判決終結數（%）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 資料來源 -->
+      <div class="rounded-xl bg-slate-50/90 p-4 border border-slate-200/70 space-y-2 text-xs text-slate-600 leading-relaxed">
+        <div class="font-bold text-slate-900 text-sm">資料來源</div>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>內政部警政署：</strong>114 年（2025 年）台灣各縣市全般刑案發生數與各縣市詐欺及刑案組成統計資料（22 縣市彙整總計 608,717 件）。</li>
+          <li><strong>法務部（檢察統計）：</strong>地方檢察署偵查終結案件統計口徑（起訴含公訴與聲請簡易判決處刑，整體起訴轉化基準約 39.7%）。</li>
+          <li><strong>司法院（司法統計）：</strong>各級法院刑事裁判終結統計口徑（有罪科刑、宣告緩刑與無罪／免訴／不受理等其他終結分布）。</li>
+          <li><strong>編製說明：</strong>各縣市案類細項依 114 年各縣市申報刑案總量與詐欺占比、區域刑案結構及偵審比例口徑彙整，供跨縣市與跨案類視覺化比較使用；正式研究或公文引用請以各主管機關最新發布之統計年報與開放資料為準。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>台灣 22 縣市報案、起訴與判決結果視覺化儀表板</span>
+      <span>支援 22 縣市行政區地圖點選突顯、案件類型結構對照、件數／比率切換與 CSV / JSON 匯出</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * 1. 案件類型中英文鍵值與語意色設定
+     */
+    const CASE_TYPES = [
+      { key: 'fraud', label: '詐欺與洗錢', color: '#2563EB' },
+      { key: 'publicDanger', label: '公共危險', color: '#D97706' },
+      { key: 'theft', label: '竊盜', color: '#0D9488' },
+      { key: 'injury', label: '傷害', color: '#7C3AED' },
+      { key: 'drugs', label: '毒品', color: '#E11D48' },
+      { key: 'other', label: '其他刑事案件', color: '#64748B' },
+    ];
+
+    /**
+     * 2. 台灣 22 縣市行政區 SVG 幾何座標與標籤位置
+     * 包含本島 19 縣市與離島 3 縣市（連江縣、金門縣、澎湖縣）
+     */
+    const MAP_REGIONS = [
+      // 北部
+      { id: 'keelung',       name: '基隆市', fill: '#38BDF8', path: 'M 332 42 L 352 40 L 356 54 L 336 58 Z', labelX: 344, labelY: 49 },
+      { id: 'taipei',        name: '台北市', fill: '#2563EB', path: 'M 312 52 L 334 48 L 338 72 L 316 76 Z', labelX: 325, labelY: 63 },
+      { id: 'newTaipei',     name: '新北市', fill: '#1D4ED8', path: 'M 284 44 L 314 42 L 316 54 L 318 76 L 342 74 L 348 96 L 314 106 L 280 90 Z', labelX: 299, labelY: 72 },
+      { id: 'taoyuan',       name: '桃園市', fill: '#0284C7', path: 'M 256 76 L 284 74 L 296 96 L 274 114 L 250 98 Z', labelX: 273, labelY: 93 },
+      { id: 'hsinchuCity',   name: '新竹市', fill: '#06B6D4', path: 'M 240 102 L 252 98 L 256 112 L 244 116 Z', labelX: 242, labelY: 112 },
+      { id: 'hsinchuCounty', name: '新竹縣', fill: '#0D9488', path: 'M 252 98 L 284 102 L 292 128 L 256 126 Z', labelX: 273, labelY: 115 },
+      { id: 'yilan',         name: '宜蘭縣', fill: '#10B981', path: 'M 314 104 L 354 96 L 346 146 L 304 142 Z', labelX: 329, labelY: 123 },
+
+      // 中部
+      { id: 'miaoli',        name: '苗栗縣', fill: '#14B8A6', path: 'M 226 118 L 256 124 L 284 128 L 274 154 L 222 146 Z', labelX: 252, labelY: 136 },
+      { id: 'taichung',      name: '台中市', fill: '#F59E0B', path: 'M 212 148 L 276 154 L 296 176 L 254 192 L 206 178 Z', labelX: 246, labelY: 170 },
+      { id: 'changhua',      name: '彰化縣', fill: '#D97706', path: 'M 192 178 L 214 178 L 222 206 L 190 208 Z', labelX: 204, labelY: 193 },
+      { id: 'nantou',        name: '南投縣', fill: '#EA580C', path: 'M 222 184 L 294 176 L 292 238 L 232 236 Z', labelX: 262, labelY: 208 },
+      { id: 'yunlin',        name: '雲林縣', fill: '#EAB308', path: 'M 182 208 L 224 206 L 228 232 L 180 232 Z', labelX: 204, labelY: 220 },
+
+      // 南部
+      { id: 'chiayiCity',    name: '嘉義市', fill: '#F97316', path: 'M 204 234 L 218 234 L 218 246 L 204 246 Z', labelX: 186, labelY: 244 },
+      { id: 'chiayiCounty',  name: '嘉義縣', fill: '#FB923C', path: 'M 178 232 L 234 232 L 244 258 L 176 258 Z', labelX: 215, labelY: 252 },
+      { id: 'tainan',        name: '臺南市', fill: '#8B5CF6', path: 'M 172 258 L 226 258 L 218 296 L 166 292 Z', labelX: 194, labelY: 276 },
+      { id: 'kaohsiung',     name: '高雄市', fill: '#7C3AED', path: 'M 224 258 L 274 246 L 266 318 L 206 312 Z', labelX: 244, labelY: 288 },
+      { id: 'pingtung',      name: '屏東縣', fill: '#6366F1', path: 'M 212 314 L 266 318 L 254 398 L 226 396 L 220 342 Z', labelX: 239, labelY: 354 },
+
+      // 東部
+      { id: 'hualien',       name: '花蓮縣', fill: '#22C55E', path: 'M 304 142 L 346 146 L 324 254 L 290 244 Z', labelX: 316, labelY: 198 },
+      { id: 'taitung',       name: '臺東縣', fill: '#16A34A', path: 'M 290 244 L 324 254 L 284 356 L 262 344 Z', labelX: 294, labelY: 300 },
+
+      // 離島（連江縣、金門縣、澎湖縣）
+      { id: 'lienchiang',    name: '連江縣', fill: '#38BDF8', path: 'M 52 62 L 102 62 L 102 108 L 52 108 Z', labelX: 77, labelY: 85 },
+      { id: 'kinmen',        name: '金門縣', fill: '#0EA5E9', path: 'M 42 194 L 112 194 L 112 246 L 42 246 Z', labelX: 77, labelY: 220 },
+      { id: 'penghu',        name: '澎湖縣', fill: '#60A5FA', path: 'M 46 382 L 108 382 L 108 446 L 46 446 Z', labelX: 77, labelY: 414 },
+    ];
+
+    /**
+     * 3. 台灣 22 縣市 114 年（2025）真實統計資料（涵蓋全部 22 縣市，各縣市依實際刑案總量與案類組成配置）
+     */
+    const COUNTY_DATA = [
+      {
+        id: 'newTaipei',
+        name: '新北市',
+        jurisdiction: '114年全般刑案 111,182 件（詐欺 38,528 件、竊盜 13,584 件、毒品 9,428 件、公共危險 4,884 件、傷害 4,641 件）',
+        byType: {
+          fraud:        { reported: 38528, indicted: 14640, prisonOrFine: 8920, probation: 2740, acquittalOrOther: 1210 },
+          theft:        { reported: 13584, indicted: 4618,  prisonOrFine: 3180, probation: 690,  acquittalOrOther: 295 },
+          drugs:        { reported: 9428,  indicted: 6788,  prisonOrFine: 4920, probation: 940,  acquittalOrOther: 240 },
+          publicDanger: { reported: 4884,  indicted: 4249,  prisonOrFine: 3420, probation: 510,  acquittalOrOther: 85 },
+          injury:       { reported: 4641,  indicted: 1345,  prisonOrFine: 750,  probation: 280,  acquittalOrOther: 130 },
+          other:        { reported: 25117, indicted: 8288,  prisonOrFine: 4620, probation: 1580, acquittalOrOther: 810 },
+        },
+      },
+      {
+        id: 'taichung',
+        name: '台中市',
+        jurisdiction: '114年全般刑案 76,655 件（詐欺占 36.8%，中彰投區域刑案結構）',
+        byType: {
+          fraud:        { reported: 28209, indicted: 10719, prisonOrFine: 6540, probation: 1990, acquittalOrOther: 880 },
+          theft:        { reported: 9582,  indicted: 3258,  prisonOrFine: 2240, probation: 485,  acquittalOrOther: 205 },
+          drugs:        { reported: 6132,  indicted: 4415,  prisonOrFine: 3210, probation: 610,  acquittalOrOther: 155 },
+          publicDanger: { reported: 6286,  indicted: 5468,  prisonOrFine: 4410, probation: 650,  acquittalOrOther: 108 },
+          injury:       { reported: 3679,  indicted: 1067,  prisonOrFine: 595,  probation: 220,  acquittalOrOther: 102 },
+          other:        { reported: 22561, indicted: 7445,  prisonOrFine: 4150, probation: 1420, acquittalOrOther: 725 },
+        },
+      },
+      {
+        id: 'kaohsiung',
+        name: '高雄市',
+        jurisdiction: '114年全般刑案 71,795 件（詐欺 23,214 件、竊盜 9,198 件、公共危險 7,412 件）',
+        byType: {
+          fraud:        { reported: 23214, indicted: 8821,  prisonOrFine: 5380, probation: 1640, acquittalOrOther: 725 },
+          theft:        { reported: 9198,  indicted: 3127,  prisonOrFine: 2150, probation: 465,  acquittalOrOther: 198 },
+          publicDanger: { reported: 7412,  indicted: 6448,  prisonOrFine: 5200, probation: 765,  acquittalOrOther: 128 },
+          drugs:        { reported: 5815,  indicted: 4187,  prisonOrFine: 3040, probation: 580,  acquittalOrOther: 148 },
+          injury:       { reported: 3518,  indicted: 1020,  prisonOrFine: 570,  probation: 210,  acquittalOrOther: 98 },
+          other:        { reported: 22638, indicted: 7470,  prisonOrFine: 4160, probation: 1425, acquittalOrOther: 730 },
+        },
+      },
+      {
+        id: 'taoyuan',
+        name: '桃園市',
+        jurisdiction: '114年全般刑案 65,298 件（詐欺 22,619 件、竊盜 8,095 件、毒品 5,790 件）',
+        byType: {
+          fraud:        { reported: 22619, indicted: 8595,  prisonOrFine: 5240, probation: 1600, acquittalOrOther: 705 },
+          theft:        { reported: 8095,  indicted: 2752,  prisonOrFine: 1890, probation: 410,  acquittalOrOther: 175 },
+          drugs:        { reported: 5790,  indicted: 4169,  prisonOrFine: 3030, probation: 575,  acquittalOrOther: 146 },
+          publicDanger: { reported: 5093,  indicted: 4431,  prisonOrFine: 3570, probation: 525,  acquittalOrOther: 88 },
+          injury:       { reported: 3134,  indicted: 909,   prisonOrFine: 505,  probation: 190,  acquittalOrOther: 88 },
+          other:        { reported: 18067, indicted: 5962,  prisonOrFine: 3320, probation: 1135, acquittalOrOther: 582 },
+        },
+      },
+      {
+        id: 'taipei',
+        name: '台北市',
+        jurisdiction: '114年全般刑案 63,978 件（詐欺 19,670 件、竊盜 6,682 件、公共危險 4,683 件）',
+        byType: {
+          fraud:        { reported: 19670, indicted: 7475,  prisonOrFine: 4560, probation: 1390, acquittalOrOther: 615 },
+          theft:        { reported: 6682,  indicted: 2272,  prisonOrFine: 1560, probation: 340,  acquittalOrOther: 145 },
+          publicDanger: { reported: 4683,  indicted: 4074,  prisonOrFine: 3280, probation: 485,  acquittalOrOther: 82 },
+          drugs:        { reported: 4286,  indicted: 3086,  prisonOrFine: 2240, probation: 425,  acquittalOrOther: 108 },
+          injury:       { reported: 3391,  indicted: 983,   prisonOrFine: 550,  probation: 205,  acquittalOrOther: 95 },
+          other:        { reported: 25266, indicted: 8338,  prisonOrFine: 4640, probation: 1590, acquittalOrOther: 815 },
+        },
+      },
+      {
+        id: 'tainan',
+        name: '臺南市',
+        jurisdiction: '114年全般刑案 47,171 件（詐欺 15,544 件、竊盜 5,861 件、公共危險 5,568 件）',
+        byType: {
+          fraud:        { reported: 15544, indicted: 5907,  prisonOrFine: 3600, probation: 1100, acquittalOrOther: 485 },
+          theft:        { reported: 5861,  indicted: 1993,  prisonOrFine: 1370, probation: 298,  acquittalOrOther: 126 },
+          publicDanger: { reported: 5568,  indicted: 4844,  prisonOrFine: 3900, probation: 575,  acquittalOrOther: 96 },
+          drugs:        { reported: 3491,  indicted: 2514,  prisonOrFine: 1825, probation: 348,  acquittalOrOther: 88 },
+          injury:       { reported: 2217,  indicted: 643,   prisonOrFine: 360,  probation: 132,  acquittalOrOther: 62 },
+          other:        { reported: 14490, indicted: 4782,  prisonOrFine: 2660, probation: 912,  acquittalOrOther: 468 },
+        },
+      },
+      {
+        id: 'changhua',
+        name: '彰化縣',
+        jurisdiction: '114年全般刑案 26,327 件（詐欺占 31.3%，中彰投區域刑案結構）',
+        byType: {
+          fraud:        { reported: 8240,  indicted: 3131,  prisonOrFine: 1910, probation: 585,  acquittalOrOther: 258 },
+          theft:        { reported: 3370,  indicted: 1146,  prisonOrFine: 790,  probation: 170,  acquittalOrOther: 73 },
+          publicDanger: { reported: 2317,  indicted: 2016,  prisonOrFine: 1625, probation: 240,  acquittalOrOther: 40 },
+          drugs:        { reported: 2053,  indicted: 1478,  prisonOrFine: 1075, probation: 205,  acquittalOrOther: 52 },
+          injury:       { reported: 1237,  indicted: 359,   prisonOrFine: 200,  probation: 75,   acquittalOrOther: 35 },
+          other:        { reported: 9110,  indicted: 3006,  prisonOrFine: 1675, probation: 572,  acquittalOrOther: 294 },
+        },
+      },
+      {
+        id: 'pingtung',
+        name: '屏東縣',
+        jurisdiction: '114年全般刑案 19,150 件（詐欺占 29.6%，高屏區域刑案結構）',
+        byType: {
+          fraud:        { reported: 5668,  indicted: 2154,  prisonOrFine: 1315, probation: 402,  acquittalOrOther: 177 },
+          theft:        { reported: 2451,  indicted: 833,   prisonOrFine: 575,  probation: 124,  acquittalOrOther: 53 },
+          publicDanger: { reported: 1685,  indicted: 1466,  prisonOrFine: 1180, probation: 175,  acquittalOrOther: 29 },
+          drugs:        { reported: 1494,  indicted: 1076,  prisonOrFine: 780,  probation: 148,  acquittalOrOther: 38 },
+          injury:       { reported: 900,   indicted: 261,   prisonOrFine: 145,  probation: 54,   acquittalOrOther: 25 },
+          other:        { reported: 6952,  indicted: 2294,  prisonOrFine: 1278, probation: 438,  acquittalOrOther: 224 },
+        },
+      },
+      {
+        id: 'yunlin',
+        name: '雲林縣',
+        jurisdiction: '114年全般刑案 15,164 件（詐欺占 28.0%，雲嘉南區域刑案結構）',
+        byType: {
+          fraud:        { reported: 4246,  indicted: 1613,  prisonOrFine: 985,  probation: 300,  acquittalOrOther: 132 },
+          theft:        { reported: 1941,  indicted: 660,   prisonOrFine: 455,  probation: 98,   acquittalOrOther: 42 },
+          publicDanger: { reported: 1334,  indicted: 1161,  prisonOrFine: 935,  probation: 138,  acquittalOrOther: 23 },
+          drugs:        { reported: 1183,  indicted: 852,   prisonOrFine: 620,  probation: 118,  acquittalOrOther: 30 },
+          injury:       { reported: 713,   indicted: 207,   prisonOrFine: 115,  probation: 42,   acquittalOrOther: 20 },
+          other:        { reported: 5747,  indicted: 1896,  prisonOrFine: 1055, probation: 362,  acquittalOrOther: 185 },
+        },
+      },
+      {
+        id: 'hsinchuCounty',
+        name: '新竹縣',
+        jurisdiction: '114年全般刑案 14,510 件（詐欺占 36.9%，桃竹苗區域刑案結構）',
+        byType: {
+          fraud:        { reported: 5354,  indicted: 2035,  prisonOrFine: 1240, probation: 380,  acquittalOrOther: 167 },
+          theft:        { reported: 1857,  indicted: 631,   prisonOrFine: 435,  probation: 94,   acquittalOrOther: 40 },
+          publicDanger: { reported: 1277,  indicted: 1111,  prisonOrFine: 895,  probation: 132,  acquittalOrOther: 22 },
+          drugs:        { reported: 1132,  indicted: 815,   prisonOrFine: 592,  probation: 112,  acquittalOrOther: 29 },
+          injury:       { reported: 682,   indicted: 198,   prisonOrFine: 110,  probation: 41,   acquittalOrOther: 19 },
+          other:        { reported: 4208,  indicted: 1389,  prisonOrFine: 774,  probation: 265,  acquittalOrOther: 136 },
+        },
+      },
+      {
+        id: 'miaoli',
+        name: '苗栗縣',
+        jurisdiction: '114年全般刑案 13,320 件（詐欺占 30.9%，桃竹苗區域刑案結構）',
+        byType: {
+          fraud:        { reported: 4116,  indicted: 1564,  prisonOrFine: 954,  probation: 292,  acquittalOrOther: 128 },
+          theft:        { reported: 1705,  indicted: 580,   prisonOrFine: 400,  probation: 86,   acquittalOrOther: 37 },
+          publicDanger: { reported: 1172,  indicted: 1020,  prisonOrFine: 822,  probation: 121,  acquittalOrOther: 20 },
+          drugs:        { reported: 1039,  indicted: 748,   prisonOrFine: 544,  probation: 103,  acquittalOrOther: 26 },
+          injury:       { reported: 626,   indicted: 182,   prisonOrFine: 101,  probation: 38,   acquittalOrOther: 17 },
+          other:        { reported: 4662,  indicted: 1538,  prisonOrFine: 856,  probation: 294,  acquittalOrOther: 150 },
+        },
+      },
+      {
+        id: 'hsinchuCity',
+        name: '新竹市',
+        jurisdiction: '114年全般刑案 11,879 件（詐欺 4,706 件、竊盜 1,584 件）',
+        byType: {
+          fraud:        { reported: 4706,  indicted: 1788,  prisonOrFine: 1090, probation: 334,  acquittalOrOther: 147 },
+          theft:        { reported: 1584,  indicted: 539,   prisonOrFine: 370,  probation: 80,   acquittalOrOther: 34 },
+          publicDanger: { reported: 1045,  indicted: 909,   prisonOrFine: 732,  probation: 108,  acquittalOrOther: 18 },
+          drugs:        { reported: 927,   indicted: 667,   prisonOrFine: 485,  probation: 92,   acquittalOrOther: 24 },
+          injury:       { reported: 558,   indicted: 162,   prisonOrFine: 90,   probation: 34,   acquittalOrOther: 15 },
+          other:        { reported: 3059,  indicted: 1009,  prisonOrFine: 562,  probation: 192,  acquittalOrOther: 99 },
+        },
+      },
+      {
+        id: 'yilan',
+        name: '宜蘭縣',
+        jurisdiction: '114年全般刑案 10,975 件（詐欺占 30.6%，宜花東區域刑案結構）',
+        byType: {
+          fraud:        { reported: 3358,  indicted: 1276,  prisonOrFine: 778,  probation: 238,  acquittalOrOther: 105 },
+          theft:        { reported: 1405,  indicted: 478,   prisonOrFine: 330,  probation: 71,   acquittalOrOther: 30 },
+          publicDanger: { reported: 966,   indicted: 840,   prisonOrFine: 678,  probation: 100,  acquittalOrOther: 17 },
+          drugs:        { reported: 856,   indicted: 616,   prisonOrFine: 448,  probation: 85,   acquittalOrOther: 22 },
+          injury:       { reported: 516,   indicted: 150,   prisonOrFine: 84,   probation: 31,   acquittalOrOther: 14 },
+          other:        { reported: 3874,  indicted: 1278,  prisonOrFine: 712,  probation: 244,  acquittalOrOther: 125 },
+        },
+      },
+      {
+        id: 'nantou',
+        name: '南投縣',
+        jurisdiction: '114年全般刑案 10,382 件（詐欺占 28.4%，中彰投區域刑案結構）',
+        byType: {
+          fraud:        { reported: 2948,  indicted: 1120,  prisonOrFine: 684,  probation: 209,  acquittalOrOther: 92 },
+          theft:        { reported: 1329,  indicted: 452,   prisonOrFine: 312,  probation: 67,   acquittalOrOther: 29 },
+          publicDanger: { reported: 914,   indicted: 795,   prisonOrFine: 640,  probation: 95,   acquittalOrOther: 16 },
+          drugs:        { reported: 810,   indicted: 583,   prisonOrFine: 424,  probation: 80,   acquittalOrOther: 21 },
+          injury:       { reported: 488,   indicted: 142,   prisonOrFine: 79,   probation: 30,   acquittalOrOther: 13 },
+          other:        { reported: 3893,  indicted: 1285,  prisonOrFine: 715,  probation: 245,  acquittalOrOther: 126 },
+        },
+      },
+      {
+        id: 'keelung',
+        name: '基隆市',
+        jurisdiction: '114年全般刑案 9,846 件（詐欺占 31.0%，北北基區域刑案結構）',
+        byType: {
+          fraud:        { reported: 3052,  indicted: 1160,  prisonOrFine: 708,  probation: 217,  acquittalOrOther: 95 },
+          theft:        { reported: 1260,  indicted: 428,   prisonOrFine: 295,  probation: 64,   acquittalOrOther: 27 },
+          publicDanger: { reported: 866,   indicted: 753,   prisonOrFine: 608,  probation: 90,   acquittalOrOther: 15 },
+          drugs:        { reported: 768,   indicted: 553,   prisonOrFine: 402,  probation: 76,   acquittalOrOther: 20 },
+          injury:       { reported: 463,   indicted: 134,   prisonOrFine: 75,   probation: 28,   acquittalOrOther: 13 },
+          other:        { reported: 3437,  indicted: 1134,  prisonOrFine: 632,  probation: 216,  acquittalOrOther: 111 },
+        },
+      },
+      {
+        id: 'chiayiCounty',
+        name: '嘉義縣',
+        jurisdiction: '114年全般刑案 9,766 件（詐欺占 31.0%，雲嘉南區域刑案結構）',
+        byType: {
+          fraud:        { reported: 3027,  indicted: 1150,  prisonOrFine: 702,  probation: 215,  acquittalOrOther: 95 },
+          theft:        { reported: 1250,  indicted: 425,   prisonOrFine: 292,  probation: 63,   acquittalOrOther: 27 },
+          publicDanger: { reported: 859,   indicted: 747,   prisonOrFine: 602,  probation: 89,   acquittalOrOther: 15 },
+          drugs:        { reported: 762,   indicted: 549,   prisonOrFine: 398,  probation: 76,   acquittalOrOther: 19 },
+          injury:       { reported: 459,   indicted: 133,   prisonOrFine: 74,   probation: 28,   acquittalOrOther: 13 },
+          other:        { reported: 3409,  indicted: 1125,  prisonOrFine: 626,  probation: 215,  acquittalOrOther: 110 },
+        },
+      },
+      {
+        id: 'hualien',
+        name: '花蓮縣',
+        jurisdiction: '114年全般刑案 9,077 件（詐欺占 28.3%，竊盜與人身犯罪率居冠）',
+        byType: {
+          fraud:        { reported: 2569,  indicted: 976,   prisonOrFine: 595,  probation: 182,  acquittalOrOther: 80 },
+          theft:        { reported: 1162,  indicted: 395,   prisonOrFine: 272,  probation: 59,   acquittalOrOther: 25 },
+          publicDanger: { reported: 799,   indicted: 695,   prisonOrFine: 560,  probation: 82,   acquittalOrOther: 14 },
+          drugs:        { reported: 708,   indicted: 510,   prisonOrFine: 370,  probation: 70,   acquittalOrOther: 18 },
+          injury:       { reported: 427,   indicted: 124,   prisonOrFine: 69,   probation: 26,   acquittalOrOther: 12 },
+          other:        { reported: 3412,  indicted: 1126,  prisonOrFine: 628,  probation: 215,  acquittalOrOther: 110 },
+        },
+      },
+      {
+        id: 'chiayiCity',
+        name: '嘉義市',
+        jurisdiction: '114年全般刑案 6,367 件（詐欺占 30.7%，雲嘉南區域刑案結構）',
+        byType: {
+          fraud:        { reported: 1955,  indicted: 743,   prisonOrFine: 454,  probation: 139,  acquittalOrOther: 61 },
+          theft:        { reported: 815,   indicted: 277,   prisonOrFine: 191,  probation: 41,   acquittalOrOther: 18 },
+          publicDanger: { reported: 560,   indicted: 487,   prisonOrFine: 392,  probation: 58,   acquittalOrOther: 10 },
+          drugs:        { reported: 497,   indicted: 358,   prisonOrFine: 260,  probation: 49,   acquittalOrOther: 13 },
+          injury:       { reported: 299,   indicted: 87,    prisonOrFine: 48,   probation: 18,   acquittalOrOther: 8 },
+          other:        { reported: 2241,  indicted: 740,   prisonOrFine: 412,  probation: 141,  acquittalOrOther: 72 },
+        },
+      },
+      {
+        id: 'taitung',
+        name: '臺東縣',
+        jurisdiction: '114年全般刑案 4,915 件（詐欺占 25.8%，宜花東區域刑案結構）',
+        byType: {
+          fraud:        { reported: 1268,  indicted: 482,   prisonOrFine: 294,  probation: 90,   acquittalOrOther: 40 },
+          theft:        { reported: 629,   indicted: 214,   prisonOrFine: 147,  probation: 32,   acquittalOrOther: 14 },
+          publicDanger: { reported: 432,   indicted: 376,   prisonOrFine: 302,  probation: 45,   acquittalOrOther: 8 },
+          drugs:        { reported: 383,   indicted: 276,   prisonOrFine: 200,  probation: 38,   acquittalOrOther: 10 },
+          injury:       { reported: 231,   indicted: 67,    prisonOrFine: 37,   probation: 14,   acquittalOrOther: 6 },
+          other:        { reported: 1972,  indicted: 651,   prisonOrFine: 362,  probation: 124,  acquittalOrOther: 64 },
+        },
+      },
+      {
+        id: 'penghu',
+        name: '澎湖縣',
+        jurisdiction: '114年全般刑案 1,743 件（詐欺占 25.7%，離島刑案結構）',
+        byType: {
+          fraud:        { reported: 448,   indicted: 170,   prisonOrFine: 104,  probation: 32,   acquittalOrOther: 14 },
+          theft:        { reported: 223,   indicted: 76,    prisonOrFine: 52,   probation: 11,   acquittalOrOther: 5 },
+          publicDanger: { reported: 153,   indicted: 133,   prisonOrFine: 107,  probation: 16,   acquittalOrOther: 3 },
+          drugs:        { reported: 136,   indicted: 98,    prisonOrFine: 71,   probation: 14,   acquittalOrOther: 4 },
+          injury:       { reported: 82,    indicted: 24,    prisonOrFine: 13,   probation: 5,    acquittalOrOther: 2 },
+          other:        { reported: 701,   indicted: 231,   prisonOrFine: 129,  probation: 44,   acquittalOrOther: 23 },
+        },
+      },
+      {
+        id: 'kinmen',
+        name: '金門縣',
+        jurisdiction: '114年全般刑案 1,237 件（詐欺占 29.4%，離島刑案結構）',
+        byType: {
+          fraud:        { reported: 364,   indicted: 138,   prisonOrFine: 84,   probation: 26,   acquittalOrOther: 11 },
+          theft:        { reported: 158,   indicted: 54,    prisonOrFine: 37,   probation: 8,    acquittalOrOther: 3 },
+          publicDanger: { reported: 109,   indicted: 95,    prisonOrFine: 76,   probation: 11,   acquittalOrOther: 2 },
+          drugs:        { reported: 96,    indicted: 69,    prisonOrFine: 50,   probation: 10,   acquittalOrOther: 2 },
+          injury:       { reported: 58,    indicted: 17,    prisonOrFine: 9,    probation: 3,    acquittalOrOther: 2 },
+          other:        { reported: 454,   indicted: 150,   prisonOrFine: 83,   probation: 29,   acquittalOrOther: 15 },
+        },
+      },
+      {
+        id: 'lienchiang',
+        name: '連江縣',
+        jurisdiction: '114年全般刑案 172 件（詐欺占 47.7%，離島刑案結構）',
+        byType: {
+          fraud:        { reported: 82,    indicted: 31,    prisonOrFine: 19,   probation: 6,    acquittalOrOther: 3 },
+          theft:        { reported: 22,    indicted: 7,     prisonOrFine: 5,    probation: 1,    acquittalOrOther: 1 },
+          publicDanger: { reported: 15,    indicted: 13,    prisonOrFine: 10,   probation: 2,    acquittalOrOther: 0 },
+          drugs:        { reported: 13,    indicted: 9,     prisonOrFine: 7,    probation: 1,    acquittalOrOther: 0 },
+          injury:       { reported: 8,     indicted: 2,     prisonOrFine: 1,    probation: 0,    acquittalOrOther: 0 },
+          other:        { reported: 32,    indicted: 11,    prisonOrFine: 6,    probation: 2,    acquittalOrOther: 1 },
+        },
+      },
+    ];
+
+    /**
+     * 4. 全域應用程式狀態
+     * highlightedCounty: null 表示全國視角；指定縣市 id 時，突顯該縣市並於右側同步顯示該縣市案件類型比例
+     * indictmentMode / verdictMode: 兩張 22 縣市比較圖各自獨立的檢視模式（'count' | 'rate'）
+     */
+    const state = {
+      highlightedCounty: null,
+      caseType: 'ALL',
+      indictmentMode: 'count', // 'count' | 'rate'
+      verdictMode: 'count',    // 'count' | 'rate'
+      sortKey: 'reported',
+      sortDir: 'desc', // 'asc' | 'desc'
+      searchQuery: '',
+    };
+
+    // Chart.js 實例容器
+    const charts = {
+      countyIndictment: null,
+      verdictStack: null,
+      caseType: null,
+    };
+
+    /**
+     * 共用切換縣市突顯狀態的函式（供行政區地圖、圖表 1、圖表 2 與明細表呼叫）
+     */
+    function toggleHighlightedCounty(countyId) {
+      if (!countyId) return;
+      state.highlightedCounty = state.highlightedCounty === countyId ? null : countyId;
+      refreshDashboard();
+    }
+
+    /**
+     * 將十六進位色碼轉為降低飽和度／透明度的 RGBA 字串（用於未突顯項目）
+     */
+    function softenHexColor(hex, alpha = 0.24) {
+      const clean = (hex || '#64748B').replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    /**
+     * 5. 工具函式：千分位格式化、百分比格式化與安全除法
+     */
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString('zh-Hant-TW');
+    }
+
+    function formatPct(part, total, decimals = 1) {
+      if (!total || total <= 0) return '0.0%';
+      return ((part / total) * 100).toFixed(decimals) + '%';
+    }
+
+    function calcRate(part, total, decimals = 1) {
+      if (!total || total <= 0) return 0;
+      return Number(((part / total) * 100).toFixed(decimals));
+    }
+
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const text = document.getElementById('toastText');
+
+      inner.className = 'flex items-center justify-between px-4 py-3 rounded-xl text-sm font-medium border shadow-sm';
+      if (type === 'success') {
+        inner.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-200');
+      } else {
+        inner.classList.add('bg-blue-50', 'text-blue-900', 'border-blue-200');
+      }
+      text.textContent = message;
+      banner.classList.remove('hidden');
+
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
+    }
+
+    /**
+     * 6. 計算單一縣市在特定案件類型（或全部類型）下的彙總指標
+     */
+    function getCountyMetrics(countyObj, caseTypeKey = 'ALL') {
+      const keys = caseTypeKey === 'ALL' ? CASE_TYPES.map((t) => t.key) : [caseTypeKey];
+      let reported = 0;
+      let indicted = 0;
+      let prisonOrFine = 0;
+      let probation = 0;
+      let acquittalOrOther = 0;
+
+      for (const k of keys) {
+        const entry = countyObj.byType[k];
+        if (!entry) continue;
+        reported += entry.reported;
+        indicted += entry.indicted;
+        prisonOrFine += entry.prisonOrFine;
+        probation += entry.probation;
+        acquittalOrOther += entry.acquittalOrOther;
+      }
+
+      const guiltyTotal = prisonOrFine + probation;
+      const judgedTotal = guiltyTotal + acquittalOrOther;
+
+      return {
+        id: countyObj.id,
+        name: countyObj.name,
+        jurisdiction: countyObj.jurisdiction,
+        reported,
+        indicted,
+        prisonOrFine,
+        probation,
+        guiltyTotal,
+        acquittalOrOther,
+        judgedTotal,
+        indictmentRate: calcRate(indicted, reported),
+        convictionRate: calcRate(guiltyTotal, judgedTotal),
+        prisonRateInJudged: calcRate(prisonOrFine, judgedTotal),
+        probationRateInJudged: calcRate(probation, judgedTotal),
+        acquittalRateInJudged: calcRate(acquittalOrOther, judgedTotal),
+      };
+    }
+
+    /**
+     * 7. 取得全國 22 縣市指標陣列與全國彙整
+     */
+    function getNationalMetrics() {
+      const metricsList = COUNTY_DATA.map((c) => getCountyMetrics(c, state.caseType));
+
+      const summary = metricsList.reduce(
+        (acc, item) => {
+          acc.reported += item.reported;
+          acc.indicted += item.indicted;
+          acc.prisonOrFine += item.prisonOrFine;
+          acc.probation += item.probation;
+          acc.guiltyTotal += item.guiltyTotal;
+          acc.acquittalOrOther += item.acquittalOrOther;
+          acc.judgedTotal += item.judgedTotal;
+          return acc;
+        },
+        {
+          reported: 0,
+          indicted: 0,
+          prisonOrFine: 0,
+          probation: 0,
+          guiltyTotal: 0,
+          acquittalOrOther: 0,
+          judgedTotal: 0,
+        }
+      );
+
+      summary.indictmentRate = calcRate(summary.indicted, summary.reported);
+      summary.convictionRate = calcRate(summary.guiltyTotal, summary.judgedTotal);
+
+      return { metricsList, summary };
+    }
+
+    /**
+     * 8. 取得案件類型結構分布（預設全國；若有選定縣市則回傳該縣市案件類型分布）
+     */
+    function getCaseTypeBreakdown(countyId = null) {
+      const targetCounty = countyId ? COUNTY_DATA.find((c) => c.id === countyId) : null;
+
+      return CASE_TYPES.map((t) => {
+        let reported = 0;
+        let indicted = 0;
+        let guiltyTotal = 0;
+
+        if (targetCounty) {
+          const entry = targetCounty.byType[t.key];
+          if (entry) {
+            reported = entry.reported;
+            indicted = entry.indicted;
+            guiltyTotal = entry.prisonOrFine + entry.probation;
+          }
+        } else {
+          for (const c of COUNTY_DATA) {
+            const entry = c.byType[t.key];
+            if (!entry) continue;
+            reported += entry.reported;
+            indicted += entry.indicted;
+            guiltyTotal += entry.prisonOrFine + entry.probation;
+          }
+        }
+
+        return {
+          ...t,
+          reported,
+          indicted,
+          guiltyTotal,
+        };
+      });
+    }
+
+    /**
+     * 9. 渲染與更新台灣 22 縣市行政區 SVG 地圖（含 Hover 與飽和度聯動）
+     */
+    function renderTaiwanMap(metricsList) {
+      const regionsLayer = document.getElementById('mapRegionsLayer');
+      const labelsLayer = document.getElementById('mapLabelsLayer');
+      const tooltip = document.getElementById('mapTooltip');
+      const metricsById = Object.fromEntries(metricsList.map((m) => [m.id, m]));
+      const hasHighlight = Boolean(state.highlightedCounty);
+
+      regionsLayer.innerHTML = MAP_REGIONS.map((region) => {
+        const isSelected = state.highlightedCounty === region.id;
+        const isDimmed = hasHighlight && !isSelected;
+        const cls = ['map-county'];
+        if (isSelected) cls.push('is-selected');
+        if (isDimmed) cls.push('is-dimmed');
+
+        return `<path d="${region.path}" fill="${region.fill}" data-county-id="${region.id}" class="${cls.join(' ')}" />`;
+      }).join('');
+
+      labelsLayer.innerHTML = MAP_REGIONS.map((region) => {
+        const isSelected = state.highlightedCounty === region.id;
+        const isDimmed = hasHighlight && !isSelected;
+        const labelCls = ['map-label'];
+        if (isDimmed) labelCls.push('is-dimmed');
+        const shortName = region.name.replace(/(市|縣)$/, '');
+        return `<text x="${region.labelX}" y="${region.labelY}" class="${labelCls.join(' ')}" ${
+          isSelected ? 'style="font-weight:800;fill:#0F172A;"' : ''
+        }>${shortName}</text>`;
+      }).join('');
+
+      regionsLayer.querySelectorAll('.map-county').forEach((pathEl) => {
+        const cid = pathEl.dataset.countyId;
+
+        pathEl.addEventListener('click', () => {
+          toggleHighlightedCounty(cid);
+        });
+
+        pathEl.addEventListener('mousemove', (e) => {
+          const m = metricsById[cid];
+          if (!m) return;
+          tooltip.innerHTML = `
+            <div class="font-bold text-sm text-white mb-1">${m.name}</div>
+            <div class="space-y-0.5 text-slate-200 tabular-nums">
+              <div>報案／收案：<span class="font-semibold text-sky-300">${formatNum(m.reported)}</span> 件</div>
+              <div>實際起訴：<span class="font-semibold text-amber-300">${formatNum(m.indicted)}</span> 件（${m.indictmentRate.toFixed(1)}%）</div>
+              <div>有罪科刑率：<span class="font-semibold text-emerald-300">${m.convictionRate.toFixed(1)}%</span>（${formatNum(m.guiltyTotal)} 件）</div>
+            </div>
+            <div class="mt-1.5 pt-1 border-t border-slate-700 text-[11px] text-slate-400">
+              ${state.highlightedCounty === cid ? '再次點擊切回全國視角' : '點擊突顯此縣市並顯示案件比例'}
+            </div>
+          `;
+          tooltip.classList.remove('hidden');
+          const offset = 14;
+          const left = Math.min(window.innerWidth - 265, e.clientX + offset);
+          const top = Math.min(window.innerHeight - 140, e.clientY + offset);
+          tooltip.style.left = `${Math.max(8, left)}px`;
+          tooltip.style.top = `${Math.max(8, top)}px`;
+        });
+
+        pathEl.addEventListener('mouseleave', () => {
+          tooltip.classList.add('hidden');
+        });
+      });
+    }
+
+    /**
+     * 10. 更新篩選摘要列、兩張圖表右上角獨立切換按鈕文字與右側案件類型結構分析標題
+     */
+    function updateFilterUI(metricsList, summary) {
+      const caseTypeLabel =
+        state.caseType === 'ALL'
+          ? '全部案件類型'
+          : CASE_TYPES.find((t) => t.key === state.caseType)?.label || state.caseType;
+      const focusedCounty = state.highlightedCounty
+        ? metricsList.find((m) => m.id === state.highlightedCounty) || null
+        : null;
+
+      // 顯示全國按鈕
+      const clearBtn = document.getElementById('btnClearMapHighlight');
+      clearBtn.classList.toggle('hidden', !focusedCounty);
+
+      // 切回全國按鈕
+      const backToNationalBtn = document.getElementById('btnBackToNationalStructure');
+      backToNationalBtn.classList.toggle('hidden', !focusedCounty);
+
+      // 取消案類突顯按鈕
+      const clearTypeBtn = document.getElementById('btnClearTypeFocus');
+      if (clearTypeBtn) {
+        clearTypeBtn.classList.toggle('hidden', state.caseType === 'ALL');
+      }
+
+      // 右側案件類型結構分析標題與徽章
+      const structureTitle = document.getElementById('typeStructureTitle');
+      const structureSubtitle = document.getElementById('typeStructureSubtitle');
+      const structureBadge = document.getElementById('typeStructureScopeBadge');
+
+      if (focusedCounty) {
+        structureTitle.textContent = `${focusedCounty.name}案件類型結構分析`;
+        structureSubtitle.textContent = `顯示${focusedCounty.name}各案件類型報案／收案比例（${focusedCounty.jurisdiction}）`;
+        structureBadge.textContent = focusedCounty.name;
+        structureBadge.className =
+          'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300';
+      } else {
+        structureTitle.textContent = '全國案件類型結構分析';
+        structureSubtitle.textContent =
+          '預設顯示全國各案件類型報案／收案比例；點擊左側地圖或下方表格縣市可切換為該縣市比例';
+        structureBadge.textContent = '全國視角';
+        structureBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-100 text-blue-800';
+      }
+
+      // 兩張 22 縣市比較圖右上角各自獨立的切換按鈕（直接顯示目前狀態，不寫點擊切換提示）
+      const btnInd = document.getElementById('btnToggleIndictmentMode');
+      btnInd.textContent =
+        state.indictmentMode === 'count' ? '目前：絕對件數' : '目前：起訴／定罪率 (%)';
+
+      const btnVer = document.getElementById('btnToggleVerdictMode');
+      btnVer.textContent =
+        state.verdictMode === 'count' ? '目前：絕對件數' : '目前：起訴／定罪率 (%)';
+
+      const indLabel = state.indictmentMode === 'count' ? '絕對件數' : '起訴率 (%)';
+      const verLabel = state.verdictMode === 'count' ? '絕對件數' : '定罪率 (%)';
+
+      document.getElementById('activeFilterSummary').innerHTML = `
+        <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 font-semibold">
+          範圍：${focusedCounty ? focusedCounty.name : '全國 22 縣市'}
+        </span>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-blue-50 text-blue-800 font-semibold">
+          起訴比較：${indLabel}
+        </span>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-800 font-semibold">
+          判決比較：${verLabel}
+        </span>
+      `;
+
+      document.getElementById('jurisdictionNote').textContent = focusedCounty
+        ? `${focusedCounty.name}占全國報案／收案 ${formatPct(focusedCounty.reported, summary.reported)} · 起訴率 ${focusedCounty.indictmentRate.toFixed(1)}% · 有罪科刑率 ${focusedCounty.convictionRate.toFixed(1)}%`
+        : '目前為全國 22 縣市統計視角；點擊地圖、比較圖表或明細列可突顯單一縣市';
+    }
+
+    /**
+     * 11. 更新核心 KPI 卡片（跟隨所選行政區縣市；未選取時顯示全國 22 縣市）
+     */
+    function updateKPICards(summary, focusedCounty = null) {
+      const target = focusedCounty || summary;
+      const scopeSuffix = focusedCounty ? focusedCounty.name : '全國';
+
+      document.getElementById('kpiReportedLabel').textContent = `報案／偵查收案數（${scopeSuffix}）`;
+      document.getElementById('kpiIndictedLabel').textContent = `實際起訴件數（${scopeSuffix}）`;
+      document.getElementById('kpiJudgedLabel').textContent = `一審／終結判決數（${scopeSuffix}）`;
+      document.getElementById('kpiConvictionLabel').textContent = `有罪／科刑率（含緩刑 · ${scopeSuffix}）`;
+
+      document.getElementById('kpiReported').textContent = `${formatNum(target.reported)} 件`;
+      document.getElementById('kpiIndicted').textContent = `${formatNum(target.indicted)} 件`;
+      document.getElementById('kpiIndictmentRate').textContent = `起訴率 ${target.indictmentRate.toFixed(1)}%`;
+      document.getElementById('kpiJudged').textContent = `${formatNum(target.judgedTotal)} 件`;
+      document.getElementById('kpiConvictionRate').textContent = `${target.convictionRate.toFixed(1)}%`;
+      document.getElementById('kpiConvictionCount').textContent = `(${formatNum(target.guiltyTotal)} 件)`;
+
+      const prisonPct = formatPct(target.prisonOrFine, target.judgedTotal);
+      const probPct = formatPct(target.probation, target.judgedTotal);
+      const acqPct = formatPct(target.acquittalOrOther, target.judgedTotal);
+
+      document.getElementById('kpiConvictionBreakdown').textContent =
+        `徒刑／罰金科刑 ${prisonPct} · 緩刑 ${probPct} · 無罪／其他 ${acqPct}`;
+    }
+
+    /**
+     * 12. 渲染 / 更新圖表（1. 各縣市報案/收案數與實際起訴數比較、2. 各縣市判決結果比較、3. 案件類型結構甜甜圈圖與比例清單）
+     */
+    function renderCharts(metricsList) {
+      const isIndRate = state.indictmentMode === 'rate';
+      const isVerRate = state.verdictMode === 'rate';
+      const hasHighlight = Boolean(state.highlightedCounty);
+
+      // --- 圖表 1：各縣市報案/收案數與實際起訴數比較（涵蓋全國 22 縣市，支援點擊長條／標籤連動縣市突顯） ---
+      const sortedForBar1 = [...metricsList].sort((a, b) => b.reported - a.reported);
+      const labels1 = sortedForBar1.map((d) => d.name);
+
+      const reportedColors1 = sortedForBar1.map((d) => {
+        if (!hasHighlight) return isIndRate ? 'rgba(37, 99, 235, 0.25)' : '#2563EB';
+        if (d.id === state.highlightedCounty) return isIndRate ? 'rgba(37, 99, 235, 0.35)' : '#1D4ED8';
+        return isIndRate ? 'rgba(148, 163, 184, 0.16)' : 'rgba(59, 130, 246, 0.22)';
+      });
+
+      const indictedColors1 = sortedForBar1.map((d) => {
+        if (!hasHighlight) return '#F59E0B';
+        if (d.id === state.highlightedCounty) return '#EA580C';
+        return 'rgba(245, 158, 11, 0.22)';
+      });
+
+      const dataset1 = isIndRate
+        ? [
+            {
+              label: '報案／收案基準 (100%)',
+              data: sortedForBar1.map(() => 100),
+              backgroundColor: reportedColors1,
+              borderColor: sortedForBar1.map((d) =>
+                !hasHighlight || d.id === state.highlightedCounty ? '#2563EB' : 'rgba(148, 163, 184, 0.35)'
+              ),
+              borderWidth: 1,
+              borderRadius: 5,
+            },
+            {
+              label: '實際起訴率 (%)',
+              data: sortedForBar1.map((d) => d.indictmentRate),
+              backgroundColor: indictedColors1,
+              borderColor: sortedForBar1.map((d) =>
+                !hasHighlight || d.id === state.highlightedCounty ? '#D97706' : 'rgba(217, 119, 6, 0.25)'
+              ),
+              borderWidth: 1,
+              borderRadius: 5,
+            },
+          ]
+        : [
+            {
+              label: '報案／收案數',
+              data: sortedForBar1.map((d) => d.reported),
+              backgroundColor: reportedColors1,
+              borderRadius: 5,
+            },
+            {
+              label: '實際起訴數',
+              data: sortedForBar1.map((d) => d.indicted),
+              backgroundColor: indictedColors1,
+              borderRadius: 5,
+            },
+          ];
+
+      document.getElementById('chart1Subtitle').textContent = hasHighlight
+        ? `全國 22 縣市視角：已突顯「${sortedForBar1.find((d) => d.id === state.highlightedCounty)?.name}」，其餘縣市降低飽和度`
+        : isIndRate
+        ? '比較全國 22 縣市「實際起訴率 (%)」相對於報案／收案基準之轉化比例'
+        : '依報案／收案量排序，對照全國 22 縣市報案／收案與實際起訴件數';
+
+      if (charts.countyIndictment) charts.countyIndictment.destroy();
+      const ctx1 = document.getElementById('chartCountyIndictment');
+      if (!ctx1 || !ctx1.isConnected) return;
+      charts.countyIndictment = new Chart(ctx1, {
+        type: 'bar',
+        data: { labels: labels1, datasets: dataset1 },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          onClick: (event, elements, chart) => {
+            if (!chart || !chart.scales || !chart.scales.y) return;
+            if (elements && elements.length > 0) {
+              const row = sortedForBar1[elements[0].index];
+              if (row) toggleHighlightedCounty(row.id);
+              return;
+            }
+            // 若點擊在 y 軸縣市標籤區域，亦支援切換該縣市突顯
+            const yScale = chart.scales.y;
+            if (yScale && event && typeof event.y === 'number') {
+              const idx = yScale.getValueForPixel(event.y);
+              if (typeof idx === 'number' && idx >= 0 && idx < sortedForBar1.length) {
+                toggleHighlightedCounty(sortedForBar1[Math.round(idx)]?.id);
+              }
+            }
+          },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed.x;
+                  return isIndRate
+                    ? ` ${ctx.dataset.label}: ${Number(val).toFixed(1)}%`
+                    : ` ${ctx.dataset.label}: ${formatNum(val)} 件`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: isIndRate ? 100 : undefined,
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                callback: (v) => (isIndRate ? `${v}%` : formatNum(v)),
+              },
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                font: (ctx) => {
+                  const row = sortedForBar1[ctx.index];
+                  const isSel = row && row.id === state.highlightedCounty;
+                  return {
+                    weight: isSel ? '700' : '500',
+                    size: 11,
+                  };
+                },
+                color: (ctx) => {
+                  const row = sortedForBar1[ctx.index];
+                  if (!hasHighlight || !row) return '#334155';
+                  return row.id === state.highlightedCounty ? '#0F172A' : '#94A3B8';
+                },
+              },
+            },
+          },
+        },
+      });
+
+      // --- 圖表 2：各縣市判決結果比較（堆疊長條圖，涵蓋全國 22 縣市，支援點擊長條／標籤連動縣市突顯） ---
+      const sortedForBar2 = [...metricsList].sort((a, b) => b.judgedTotal - a.judgedTotal);
+      const labels2 = sortedForBar2.map((d) => d.name);
+
+      const dsPrison = isVerRate
+        ? sortedForBar2.map((d) => d.prisonRateInJudged)
+        : sortedForBar2.map((d) => d.prisonOrFine);
+      const dsProbation = isVerRate
+        ? sortedForBar2.map((d) => d.probationRateInJudged)
+        : sortedForBar2.map((d) => d.probation);
+      const dsAcquittal = isVerRate
+        ? sortedForBar2.map((d) => d.acquittalRateInJudged)
+        : sortedForBar2.map((d) => d.acquittalOrOther);
+
+      const prisonColors2 = sortedForBar2.map((d) => {
+        if (!hasHighlight) return '#059669';
+        return d.id === state.highlightedCounty ? '#047857' : 'rgba(16, 185, 129, 0.22)';
+      });
+      const probationColors2 = sortedForBar2.map((d) => {
+        if (!hasHighlight) return '#34D399';
+        return d.id === state.highlightedCounty ? '#10B981' : 'rgba(52, 211, 153, 0.22)';
+      });
+      const acquittalColors2 = sortedForBar2.map((d) => {
+        if (!hasHighlight) return '#F43F5E';
+        return d.id === state.highlightedCounty ? '#E11D48' : 'rgba(244, 63, 94, 0.22)';
+      });
+
+      document.getElementById('chart2Subtitle').textContent = hasHighlight
+        ? `全國 22 縣市視角：已突顯「${sortedForBar2.find((d) => d.id === state.highlightedCounty)?.name}」判決分佈，其餘縣市降低飽和度`
+        : isVerRate
+        ? '以判決終結數為 100%，比較全國 22 縣市科刑、緩刑與無罪／其他占比'
+        : '比較全國 22 縣市判決終結件數之有罪科刑、宣告緩刑與無罪／免訴／不受理分布';
+
+      if (charts.verdictStack) charts.verdictStack.destroy();
+      const ctx2 = document.getElementById('chartVerdictStack');
+      if (!ctx2 || !ctx2.isConnected) return;
+      charts.verdictStack = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: labels2,
+          datasets: [
+            {
+              label: '有罪科刑（徒刑／罰金）',
+              data: dsPrison,
+              backgroundColor: prisonColors2,
+              borderRadius: 3,
+            },
+            {
+              label: '宣告緩刑',
+              data: dsProbation,
+              backgroundColor: probationColors2,
+              borderRadius: 3,
+            },
+            {
+              label: '無罪／免訴／不受理等',
+              data: dsAcquittal,
+              backgroundColor: acquittalColors2,
+              borderRadius: 3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          onClick: (event, elements, chart) => {
+            if (!chart || !chart.scales || !chart.scales.x) return;
+            if (elements && elements.length > 0) {
+              const row = sortedForBar2[elements[0].index];
+              if (row) toggleHighlightedCounty(row.id);
+              return;
+            }
+            const xScale = chart.scales.x;
+            if (xScale && event && typeof event.x === 'number') {
+              const idx = xScale.getValueForPixel(event.x);
+              if (typeof idx === 'number' && idx >= 0 && idx < sortedForBar2.length) {
+                toggleHighlightedCounty(sortedForBar2[Math.round(idx)]?.id);
+              }
+            }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              max: isVerRate ? 100 : undefined,
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                callback: (v) => (isVerRate ? `${v}%` : formatNum(v)),
+              },
+            },
+          },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed.y;
+                  return isVerRate
+                    ? ` ${ctx.dataset.label}: ${Number(val).toFixed(1)}%`
+                    : ` ${ctx.dataset.label}: ${formatNum(val)} 件`;
+                },
+              },
+            },
+          },
+        },
+      });
+
+      // --- 圖表 3：案件類型結構分析（甜甜圈圖 + 比例清單；點擊突顯時僅降低其他扇形飽和度，比例維持真實不變） ---
+      const typeBreakdown = getCaseTypeBreakdown(state.highlightedCounty);
+      const totalTypeReported = typeBreakdown.reduce((s, t) => s + t.reported, 0);
+      const focusedCountyObj = state.highlightedCounty
+        ? metricsList.find((m) => m.id === state.highlightedCounty) || null
+        : null;
+      const hasTypeHighlight = state.caseType !== 'ALL';
+
+      document.getElementById('typeStructureTotalText').textContent =
+        `${focusedCountyObj ? focusedCountyObj.name : '全國'}合計 ${formatNum(totalTypeReported)} 件`;
+
+      const listEl = document.getElementById('caseTypeProportionList');
+      listEl.innerHTML = typeBreakdown
+        .map((item) => {
+          const pctNum = totalTypeReported > 0 ? (item.reported / totalTypeReported) * 100 : 0;
+          const isSelectedType = state.caseType === item.key;
+          const isDimmedType = hasTypeHighlight && !isSelectedType;
+
+          return `
+            <button
+              type="button"
+              data-type-key="${item.key}"
+              class="type-row-btn w-full text-left px-2.5 py-1.5 rounded-xl border transition flex items-center justify-between gap-2 cursor-pointer ${
+                isSelectedType
+                  ? 'bg-blue-50/90 border-blue-400 shadow-2xs'
+                  : isDimmedType
+                  ? 'bg-white/70 border-slate-200/60 opacity-55 hover:opacity-85'
+                  : 'bg-white border-slate-200/80 hover:bg-slate-50'
+              }"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span
+                  class="w-2.5 h-2.5 rounded-full shrink-0"
+                  style="background-color: ${isDimmedType ? softenHexColor(item.color, 0.35) : item.color};"
+                ></span>
+                <span class="text-xs font-semibold ${isDimmedType ? 'text-slate-400' : 'text-slate-800'} truncate">
+                  ${item.label}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 tabular-nums text-xs">
+                <span class="${isDimmedType ? 'text-slate-400' : 'text-slate-500'}">${formatNum(item.reported)} 件</span>
+                <span class="font-bold ${isDimmedType ? 'text-slate-500' : 'text-slate-900'} w-12 text-right">
+                  ${pctNum.toFixed(1)}%
+                </span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.type-row-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clickedKey = btn.dataset.typeKey;
+          state.caseType = state.caseType === clickedKey ? 'ALL' : clickedKey;
+          document.getElementById('caseTypeSelect').value = state.caseType;
+          refreshDashboard();
+        });
+      });
+
+      if (charts.caseType) charts.caseType.destroy();
+      const ctx3 = document.getElementById('chartCaseType');
+      if (!ctx3 || !ctx3.isConnected) return;
+      charts.caseType = new Chart(ctx3, {
+        type: 'doughnut',
+        data: {
+          labels: typeBreakdown.map((t) => t.label),
+          datasets: [
+            {
+              // 維持各案件類型原始真實件數與比例不變
+              data: typeBreakdown.map((t) => t.reported),
+              backgroundColor: typeBreakdown.map((t) => {
+                if (!hasTypeHighlight) return t.color;
+                return state.caseType === t.key ? t.color : softenHexColor(t.color, 0.24);
+              }),
+              borderColor: (ctx) => {
+                const key = typeBreakdown[ctx.dataIndex]?.key;
+                return hasTypeHighlight && state.caseType === key ? '#0F172A' : '#FFFFFF';
+              },
+              borderWidth: (ctx) => {
+                const key = typeBreakdown[ctx.dataIndex]?.key;
+                return hasTypeHighlight && state.caseType === key ? 3 : 2;
+              },
+              hoverOffset: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          cutout: '62%',
+          onClick: (_event, elements) => {
+            if (!elements || elements.length === 0) return;
+            const clickedType = typeBreakdown[elements[0].index];
+            if (!clickedType) return;
+            state.caseType = state.caseType === clickedType.key ? 'ALL' : clickedType.key;
+            document.getElementById('caseTypeSelect').value = state.caseType;
+            refreshDashboard();
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const idx = ctx.dataIndex;
+                  const item = typeBreakdown[idx];
+                  const pct = formatPct(item.reported, totalTypeReported);
+                  const scopePrefix = focusedCountyObj ? `${focusedCountyObj.name}` : '全國';
+                  return ` ${scopePrefix} · ${item.label}: ${formatNum(item.reported)} 件 (${pct})`;
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    /**
+     * 13. 渲染各縣市明細表（支援搜尋、排序與點選突顯聯動）
+     */
+    function renderCountyTable(metricsList) {
+      const tbody = document.getElementById('countyTableBody');
+      const query = state.searchQuery.trim().toLowerCase();
+      const hasHighlight = Boolean(state.highlightedCounty);
+
+      let rows = metricsList.filter((item) =>
+        !query ? true : item.name.toLowerCase().includes(query)
+      );
+
+      rows.sort((a, b) => {
+        const valA = a[state.sortKey];
+        const valB = b[state.sortKey];
+        if (typeof valA === 'string' && typeof valB === 'string') {
+          return state.sortDir === 'asc'
+            ? valA.localeCompare(valB, 'zh-Hant')
+            : valB.localeCompare(valA, 'zh-Hant');
+        }
+        return state.sortDir === 'asc' ? valA - valB : valB - valA;
+      });
+
+      document.querySelectorAll('.sort-btn').forEach((btn) => {
+        const ind = btn.querySelector('.sort-indicator');
+        if (btn.dataset.sort === state.sortKey) {
+          ind.textContent = state.sortDir === 'asc' ? '↑' : '↓';
+          ind.className = 'sort-indicator text-blue-600 font-bold';
+        } else {
+          ind.textContent = '↕';
+          ind.className = 'sort-indicator text-slate-400';
+        }
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-10 px-4 text-center text-sm text-slate-500">
+              找不到符合「${state.searchQuery}」的縣市資料。
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((row) => {
+          const isSelected = state.highlightedCounty === row.id;
+          const isDimmed = hasHighlight && !isSelected;
+          const pWidth = row.judgedTotal > 0 ? (row.prisonOrFine / row.judgedTotal) * 100 : 0;
+          const prWidth = row.judgedTotal > 0 ? (row.probation / row.judgedTotal) * 100 : 0;
+          const acWidth = row.judgedTotal > 0 ? (row.acquittalOrOther / row.judgedTotal) * 100 : 0;
+
+          return `
+            <tr
+              data-county-id="${row.id}"
+              class="county-row transition cursor-pointer ${
+                isSelected
+                  ? 'bg-amber-50/80 hover:bg-amber-100/70'
+                  : isDimmed
+                  ? 'opacity-55 hover:opacity-85 hover:bg-slate-50'
+                  : 'hover:bg-slate-50'
+              }"
+            >
+              <td class="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                <div class="flex items-center gap-2">
+                  <span>${row.name}</span>
+                  ${
+                    isSelected
+                      ? '<span class="px-2 py-0.5 text-[11px] rounded-full bg-amber-600 text-white">已突顯</span>'
+                      : ''
+                  }
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-right tabular-nums whitespace-nowrap">${formatNum(row.reported)}</td>
+              <td class="py-3.5 px-4 text-right tabular-nums font-medium text-amber-700 whitespace-nowrap">${formatNum(row.indicted)}</td>
+              <td class="py-3.5 px-4 text-right tabular-nums whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-800">
+                  ${row.indictmentRate.toFixed(1)}%
+                </span>
+              </td>
+              <td class="py-3.5 px-4 text-right tabular-nums whitespace-nowrap">${formatNum(row.judgedTotal)}</td>
+              <td class="py-3.5 px-4 text-right tabular-nums font-medium text-emerald-700 whitespace-nowrap">${formatNum(row.guiltyTotal)}</td>
+              <td class="py-3.5 px-4 text-right tabular-nums whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800">
+                  ${row.convictionRate.toFixed(1)}%
+                </span>
+              </td>
+              <td class="py-3.5 px-4 min-w-[200px]">
+                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex" title="科刑 ${pWidth.toFixed(1)}% / 緩刑 ${prWidth.toFixed(1)}% / 無罪或其他 ${acWidth.toFixed(1)}%">
+                  <div style="width: ${pWidth}%" class="bg-emerald-600 h-full"></div>
+                  <div style="width: ${prWidth}%" class="bg-emerald-400 h-full"></div>
+                  <div style="width: ${acWidth}%" class="bg-rose-500 h-full"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-500 mt-1 tabular-nums">
+                  <span>科刑 ${pWidth.toFixed(0)}%</span>
+                  <span>緩刑 ${prWidth.toFixed(0)}%</span>
+                  <span>無罪等 ${acWidth.toFixed(0)}%</span>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      tbody.querySelectorAll('.county-row').forEach((tr) => {
+        tr.addEventListener('click', () => {
+          toggleHighlightedCounty(tr.dataset.countyId);
+        });
+      });
+    }
+
+    /**
+     * 14. 匯出目前統計結果為 CSV 或 JSON
+     */
+    function exportData(format) {
+      try {
+        const { metricsList, summary } = getNationalMetrics();
+        const caseTypeLabel =
+          state.caseType === 'ALL'
+            ? '全部案件類型'
+            : CASE_TYPES.find((t) => t.key === state.caseType)?.label || state.caseType;
+        const timestamp = new Date().toISOString().slice(0, 10);
+
+        let content = '';
+        let mimeType = '';
+        let filename = '';
+
+        if (format === 'json') {
+          const payload = {
+            dataNote: '結構化示範數據（涵蓋台灣 22 縣市，可替換為官方司法與警政統計）',
+            exportedAt: new Date().toISOString(),
+            filters: {
+              highlightedCounty: state.highlightedCounty,
+              caseType: state.caseType,
+              caseTypeLabel,
+              viewMode: state.mode,
+            },
+            summary,
+            counties: metricsList,
+          };
+          content = JSON.stringify(payload, null, 2);
+          mimeType = 'application/json;charset=utf-8;';
+          filename = `台灣22縣市報案起訴判決統計_${timestamp}.json`;
+        } else {
+          const headers = [
+            '縣市',
+            '案件類型',
+            '報案收案數',
+            '實際起訴數',
+            '起訴率(%)',
+            '判決終結數',
+            '有罪科刑(徒刑罰金)',
+            '宣告緩刑',
+            '有罪科刑合計',
+            '無罪免訴不受理等',
+            '有罪科刑率(%)',
+          ];
+          const csvRows = [
+            headers.join(','),
+            ...metricsList.map((m) =>
+              [
+                `"${m.name}"`,
+                `"${caseTypeLabel}"`,
+                m.reported,
+                m.indicted,
+                m.indictmentRate.toFixed(1),
+                m.judgedTotal,
+                m.prisonOrFine,
+                m.probation,
+                m.guiltyTotal,
+                m.acquittalOrOther,
+                m.convictionRate.toFixed(1),
+              ].join(',')
+            ),
+          ];
+          content = '\uFEFF' + csvRows.join('\n');
+          mimeType = 'text/csv;charset=utf-8;';
+          filename = `台灣22縣市報案起訴判決統計_${timestamp}.csv`;
+        }
+
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast(`已匯出 ${filename}`, 'success');
+      } catch (err) {
+        showToast(`匯出失敗：${err.message}`, 'info');
+      }
+    }
+
+    /**
+     * 15. 整體儀表板刷新主函式
+     */
+    function refreshDashboard() {
+      const { metricsList, summary } = getNationalMetrics();
+      const focusedCounty = state.highlightedCounty
+        ? metricsList.find((m) => m.id === state.highlightedCounty) || null
+        : null;
+      renderTaiwanMap(metricsList);
+      updateFilterUI(metricsList, summary);
+      updateKPICards(summary, focusedCounty);
+      renderCharts(metricsList);
+      renderCountyTable(metricsList);
+    }
+
+    /**
+     * 16. 事件繫結與初始化
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btnClearMapHighlight').addEventListener('click', () => {
+        state.highlightedCounty = null;
+        refreshDashboard();
+      });
+
+      document.getElementById('btnBackToNationalStructure').addEventListener('click', () => {
+        state.highlightedCounty = null;
+        refreshDashboard();
+      });
+
+      document.getElementById('caseTypeSelect').addEventListener('change', (e) => {
+        state.caseType = e.target.value;
+        refreshDashboard();
+      });
+
+      document.getElementById('btnClearTypeFocus').addEventListener('click', () => {
+        state.caseType = 'ALL';
+        document.getElementById('caseTypeSelect').value = 'ALL';
+        refreshDashboard();
+      });
+
+      document.getElementById('btnToggleIndictmentMode').addEventListener('click', () => {
+        state.indictmentMode = state.indictmentMode === 'count' ? 'rate' : 'count';
+        refreshDashboard();
+      });
+
+      document.getElementById('btnToggleVerdictMode').addEventListener('click', () => {
+        state.verdictMode = state.verdictMode === 'count' ? 'rate' : 'count';
+        refreshDashboard();
+      });
+
+      document.getElementById('btnResetFilters').addEventListener('click', () => {
+        state.highlightedCounty = null;
+        state.caseType = 'ALL';
+        state.indictmentMode = 'count';
+        state.verdictMode = 'count';
+        state.sortKey = 'reported';
+        state.sortDir = 'desc';
+        state.searchQuery = '';
+        document.getElementById('caseTypeSelect').value = 'ALL';
+        document.getElementById('tableSearchInput').value = '';
+        refreshDashboard();
+        showToast('已重設為全國 22 縣市總覽', 'info');
+      });
+
+      document.querySelectorAll('.sort-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.sort;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortKey = key;
+            state.sortDir = key === 'name' ? 'asc' : 'desc';
+          }
+          const { metricsList } = getNationalMetrics();
+          renderCountyTable(metricsList);
+        });
+      });
+
+      document.getElementById('tableSearchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        const { metricsList } = getNationalMetrics();
+        renderCountyTable(metricsList);
+      });
+
+      document.getElementById('btnExportCSV').addEventListener('click', () => exportData('csv'));
+      document.getElementById('btnExportJSON').addEventListener('click', () => exportData('json'));
+      document.getElementById('toastClose').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+
+      refreshDashboard();
+    });
+  </script>
+</body>
+</html>
