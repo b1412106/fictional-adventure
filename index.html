@@ -1261,11 +1261,11 @@
       // 兩張 22 縣市比較圖右上角各自獨立的切換按鈕（直接顯示目前狀態，不寫點擊切換提示）
       const btnInd = document.getElementById('btnToggleIndictmentMode');
       btnInd.textContent =
-        state.indictmentMode === 'count' ? '目前：絕對件數' : '目前：起訴／定罪率 (%)';
+        state.indictmentMode === 'count' ? '絕對件數' : '起訴／定罪率 (%)';
 
       const btnVer = document.getElementById('btnToggleVerdictMode');
       btnVer.textContent =
-        state.verdictMode === 'count' ? '目前：絕對件數' : '目前：起訴／定罪率 (%)';
+        state.verdictMode === 'count' ? '絕對件數' : '起訴／定罪率 (%)';
 
       const indLabel = state.indictmentMode === 'count' ? '絕對件數' : '起訴率 (%)';
       const verLabel = state.verdictMode === 'count' ? '絕對件數' : '定罪率 (%)';
