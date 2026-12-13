@@ -1,0 +1,1868 @@
+{
+  "meta": {
+    "name": "台灣22縣市報案、起訴與判決統計資料庫",
+    "period": "114年（2025年）",
+    "countyCount": 22,
+    "nationalSummary": {
+      "reported": 583205,
+      "indicted": 246814,
+      "prisonOrFine": 161074,
+      "probation": 40995,
+      "guiltyTotal": 202069,
+      "acquittalOrOther": 16643,
+      "judgedTotal": 218712,
+      "indictmentRate": 42.3,
+      "convictionRate": 92.4
+    }
+  },
+  "counties": [
+    {
+      "id": "newTaipei",
+      "name": "新北市",
+      "jurisdiction": "114年全般刑案 111,182 件（詐欺 38,528 件、竊盜 13,584 件、毒品 9,428 件、公共危險 4,884 件、傷害 4,641 件）",
+      "summary": {
+        "reported": 96182,
+        "indicted": 39928,
+        "prisonOrFine": 25810,
+        "probation": 6740,
+        "guiltyTotal": 32550,
+        "acquittalOrOther": 2770,
+        "judgedTotal": 35320,
+        "indictmentRate": 41.5,
+        "convictionRate": 92.2
+      },
+      "byType": {
+        "fraud": {
+          "reported": 38528,
+          "indicted": 14640,
+          "prisonOrFine": 8920,
+          "probation": 2740,
+          "acquittalOrOther": 1210,
+          "guiltyTotal": 11660,
+          "judgedTotal": 12870,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 4884,
+          "indicted": 4249,
+          "prisonOrFine": 3420,
+          "probation": 510,
+          "acquittalOrOther": 85,
+          "guiltyTotal": 3930,
+          "judgedTotal": 4015,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 13584,
+          "indicted": 4618,
+          "prisonOrFine": 3180,
+          "probation": 690,
+          "acquittalOrOther": 295,
+          "guiltyTotal": 3870,
+          "judgedTotal": 4165,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.9
+        },
+        "injury": {
+          "reported": 4641,
+          "indicted": 1345,
+          "prisonOrFine": 750,
+          "probation": 280,
+          "acquittalOrOther": 130,
+          "guiltyTotal": 1030,
+          "judgedTotal": 1160,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.8
+        },
+        "drugs": {
+          "reported": 9428,
+          "indicted": 6788,
+          "prisonOrFine": 4920,
+          "probation": 940,
+          "acquittalOrOther": 240,
+          "guiltyTotal": 5860,
+          "judgedTotal": 6100,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 25117,
+          "indicted": 8288,
+          "prisonOrFine": 4620,
+          "probation": 1580,
+          "acquittalOrOther": 810,
+          "guiltyTotal": 6200,
+          "judgedTotal": 7010,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "taichung",
+      "name": "台中市",
+      "jurisdiction": "114年全般刑案 76,655 件（詐欺占 36.8%，中彰投區域刑案結構）",
+      "summary": {
+        "reported": 76449,
+        "indicted": 32372,
+        "prisonOrFine": 21145,
+        "probation": 5375,
+        "guiltyTotal": 26520,
+        "acquittalOrOther": 2175,
+        "judgedTotal": 28695,
+        "indictmentRate": 42.3,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 28209,
+          "indicted": 10719,
+          "prisonOrFine": 6540,
+          "probation": 1990,
+          "acquittalOrOther": 880,
+          "guiltyTotal": 8530,
+          "judgedTotal": 9410,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 6286,
+          "indicted": 5468,
+          "prisonOrFine": 4410,
+          "probation": 650,
+          "acquittalOrOther": 108,
+          "guiltyTotal": 5060,
+          "judgedTotal": 5168,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 9582,
+          "indicted": 3258,
+          "prisonOrFine": 2240,
+          "probation": 485,
+          "acquittalOrOther": 205,
+          "guiltyTotal": 2725,
+          "judgedTotal": 2930,
+          "indictmentRate": 34.0,
+          "convictionRate": 93.0
+        },
+        "injury": {
+          "reported": 3679,
+          "indicted": 1067,
+          "prisonOrFine": 595,
+          "probation": 220,
+          "acquittalOrOther": 102,
+          "guiltyTotal": 815,
+          "judgedTotal": 917,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.9
+        },
+        "drugs": {
+          "reported": 6132,
+          "indicted": 4415,
+          "prisonOrFine": 3210,
+          "probation": 610,
+          "acquittalOrOther": 155,
+          "guiltyTotal": 3820,
+          "judgedTotal": 3975,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 22561,
+          "indicted": 7445,
+          "prisonOrFine": 4150,
+          "probation": 1420,
+          "acquittalOrOther": 725,
+          "guiltyTotal": 5570,
+          "judgedTotal": 6295,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.5
+        }
+      }
+    },
+    {
+      "id": "kaohsiung",
+      "name": "高雄市",
+      "jurisdiction": "114年全般刑案 71,795 件（詐欺 23,214 件、竊盜 9,198 件、公共危險 7,412 件）",
+      "summary": {
+        "reported": 71795,
+        "indicted": 31073,
+        "prisonOrFine": 20500,
+        "probation": 5085,
+        "guiltyTotal": 25585,
+        "acquittalOrOther": 2027,
+        "judgedTotal": 27612,
+        "indictmentRate": 43.3,
+        "convictionRate": 92.7
+      },
+      "byType": {
+        "fraud": {
+          "reported": 23214,
+          "indicted": 8821,
+          "prisonOrFine": 5380,
+          "probation": 1640,
+          "acquittalOrOther": 725,
+          "guiltyTotal": 7020,
+          "judgedTotal": 7745,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 7412,
+          "indicted": 6448,
+          "prisonOrFine": 5200,
+          "probation": 765,
+          "acquittalOrOther": 128,
+          "guiltyTotal": 5965,
+          "judgedTotal": 6093,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 9198,
+          "indicted": 3127,
+          "prisonOrFine": 2150,
+          "probation": 465,
+          "acquittalOrOther": 198,
+          "guiltyTotal": 2615,
+          "judgedTotal": 2813,
+          "indictmentRate": 34.0,
+          "convictionRate": 93.0
+        },
+        "injury": {
+          "reported": 3518,
+          "indicted": 1020,
+          "prisonOrFine": 570,
+          "probation": 210,
+          "acquittalOrOther": 98,
+          "guiltyTotal": 780,
+          "judgedTotal": 878,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.8
+        },
+        "drugs": {
+          "reported": 5815,
+          "indicted": 4187,
+          "prisonOrFine": 3040,
+          "probation": 580,
+          "acquittalOrOther": 148,
+          "guiltyTotal": 3620,
+          "judgedTotal": 3768,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 22638,
+          "indicted": 7470,
+          "prisonOrFine": 4160,
+          "probation": 1425,
+          "acquittalOrOther": 730,
+          "guiltyTotal": 5585,
+          "judgedTotal": 6315,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "taoyuan",
+      "name": "桃園市",
+      "jurisdiction": "114年全般刑案 65,298 件（詐欺 22,619 件、竊盜 8,095 件、毒品 5,790 件）",
+      "summary": {
+        "reported": 62798,
+        "indicted": 26818,
+        "prisonOrFine": 17555,
+        "probation": 4435,
+        "guiltyTotal": 21990,
+        "acquittalOrOther": 1784,
+        "judgedTotal": 23774,
+        "indictmentRate": 42.7,
+        "convictionRate": 92.5
+      },
+      "byType": {
+        "fraud": {
+          "reported": 22619,
+          "indicted": 8595,
+          "prisonOrFine": 5240,
+          "probation": 1600,
+          "acquittalOrOther": 705,
+          "guiltyTotal": 6840,
+          "judgedTotal": 7545,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 5093,
+          "indicted": 4431,
+          "prisonOrFine": 3570,
+          "probation": 525,
+          "acquittalOrOther": 88,
+          "guiltyTotal": 4095,
+          "judgedTotal": 4183,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 8095,
+          "indicted": 2752,
+          "prisonOrFine": 1890,
+          "probation": 410,
+          "acquittalOrOther": 175,
+          "guiltyTotal": 2300,
+          "judgedTotal": 2475,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.9
+        },
+        "injury": {
+          "reported": 3134,
+          "indicted": 909,
+          "prisonOrFine": 505,
+          "probation": 190,
+          "acquittalOrOther": 88,
+          "guiltyTotal": 695,
+          "judgedTotal": 783,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.8
+        },
+        "drugs": {
+          "reported": 5790,
+          "indicted": 4169,
+          "prisonOrFine": 3030,
+          "probation": 575,
+          "acquittalOrOther": 146,
+          "guiltyTotal": 3605,
+          "judgedTotal": 3751,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 18067,
+          "indicted": 5962,
+          "prisonOrFine": 3320,
+          "probation": 1135,
+          "acquittalOrOther": 582,
+          "guiltyTotal": 4455,
+          "judgedTotal": 5037,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "taipei",
+      "name": "台北市",
+      "jurisdiction": "114年全般刑案 63,978 件（詐欺 19,670 件、竊盜 6,682 件、公共危險 4,683 件）",
+      "summary": {
+        "reported": 63978,
+        "indicted": 26228,
+        "prisonOrFine": 16830,
+        "probation": 4435,
+        "guiltyTotal": 21265,
+        "acquittalOrOther": 1860,
+        "judgedTotal": 23125,
+        "indictmentRate": 41.0,
+        "convictionRate": 92.0
+      },
+      "byType": {
+        "fraud": {
+          "reported": 19670,
+          "indicted": 7475,
+          "prisonOrFine": 4560,
+          "probation": 1390,
+          "acquittalOrOther": 615,
+          "guiltyTotal": 5950,
+          "judgedTotal": 6565,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 4683,
+          "indicted": 4074,
+          "prisonOrFine": 3280,
+          "probation": 485,
+          "acquittalOrOther": 82,
+          "guiltyTotal": 3765,
+          "judgedTotal": 3847,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 6682,
+          "indicted": 2272,
+          "prisonOrFine": 1560,
+          "probation": 340,
+          "acquittalOrOther": 145,
+          "guiltyTotal": 1900,
+          "judgedTotal": 2045,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.9
+        },
+        "injury": {
+          "reported": 3391,
+          "indicted": 983,
+          "prisonOrFine": 550,
+          "probation": 205,
+          "acquittalOrOther": 95,
+          "guiltyTotal": 755,
+          "judgedTotal": 850,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.8
+        },
+        "drugs": {
+          "reported": 4286,
+          "indicted": 3086,
+          "prisonOrFine": 2240,
+          "probation": 425,
+          "acquittalOrOther": 108,
+          "guiltyTotal": 2665,
+          "judgedTotal": 2773,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 25266,
+          "indicted": 8338,
+          "prisonOrFine": 4640,
+          "probation": 1590,
+          "acquittalOrOther": 815,
+          "guiltyTotal": 6230,
+          "judgedTotal": 7045,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "tainan",
+      "name": "臺南市",
+      "jurisdiction": "114年全般刑案 47,171 件（詐欺 15,544 件、竊盜 5,861 件、公共危險 5,568 件）",
+      "summary": {
+        "reported": 47171,
+        "indicted": 20683,
+        "prisonOrFine": 13715,
+        "probation": 3365,
+        "guiltyTotal": 17080,
+        "acquittalOrOther": 1325,
+        "judgedTotal": 18405,
+        "indictmentRate": 43.8,
+        "convictionRate": 92.8
+      },
+      "byType": {
+        "fraud": {
+          "reported": 15544,
+          "indicted": 5907,
+          "prisonOrFine": 3600,
+          "probation": 1100,
+          "acquittalOrOther": 485,
+          "guiltyTotal": 4700,
+          "judgedTotal": 5185,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 5568,
+          "indicted": 4844,
+          "prisonOrFine": 3900,
+          "probation": 575,
+          "acquittalOrOther": 96,
+          "guiltyTotal": 4475,
+          "judgedTotal": 4571,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 5861,
+          "indicted": 1993,
+          "prisonOrFine": 1370,
+          "probation": 298,
+          "acquittalOrOther": 126,
+          "guiltyTotal": 1668,
+          "judgedTotal": 1794,
+          "indictmentRate": 34.0,
+          "convictionRate": 93.0
+        },
+        "injury": {
+          "reported": 2217,
+          "indicted": 643,
+          "prisonOrFine": 360,
+          "probation": 132,
+          "acquittalOrOther": 62,
+          "guiltyTotal": 492,
+          "judgedTotal": 554,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.8
+        },
+        "drugs": {
+          "reported": 3491,
+          "indicted": 2514,
+          "prisonOrFine": 1825,
+          "probation": 348,
+          "acquittalOrOther": 88,
+          "guiltyTotal": 2173,
+          "judgedTotal": 2261,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 14490,
+          "indicted": 4782,
+          "prisonOrFine": 2660,
+          "probation": 912,
+          "acquittalOrOther": 468,
+          "guiltyTotal": 3572,
+          "judgedTotal": 4040,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "changhua",
+      "name": "彰化縣",
+      "jurisdiction": "114年全般刑案 26,327 件（詐欺占 31.3%，中彰投區域刑案結構）",
+      "summary": {
+        "reported": 26327,
+        "indicted": 11136,
+        "prisonOrFine": 7275,
+        "probation": 1847,
+        "guiltyTotal": 9122,
+        "acquittalOrOther": 752,
+        "judgedTotal": 9874,
+        "indictmentRate": 42.3,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 8240,
+          "indicted": 3131,
+          "prisonOrFine": 1910,
+          "probation": 585,
+          "acquittalOrOther": 258,
+          "guiltyTotal": 2495,
+          "judgedTotal": 2753,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 2317,
+          "indicted": 2016,
+          "prisonOrFine": 1625,
+          "probation": 240,
+          "acquittalOrOther": 40,
+          "guiltyTotal": 1865,
+          "judgedTotal": 1905,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 3370,
+          "indicted": 1146,
+          "prisonOrFine": 790,
+          "probation": 170,
+          "acquittalOrOther": 73,
+          "guiltyTotal": 960,
+          "judgedTotal": 1033,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.9
+        },
+        "injury": {
+          "reported": 1237,
+          "indicted": 359,
+          "prisonOrFine": 200,
+          "probation": 75,
+          "acquittalOrOther": 35,
+          "guiltyTotal": 275,
+          "judgedTotal": 310,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.7
+        },
+        "drugs": {
+          "reported": 2053,
+          "indicted": 1478,
+          "prisonOrFine": 1075,
+          "probation": 205,
+          "acquittalOrOther": 52,
+          "guiltyTotal": 1280,
+          "judgedTotal": 1332,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 9110,
+          "indicted": 3006,
+          "prisonOrFine": 1675,
+          "probation": 572,
+          "acquittalOrOther": 294,
+          "guiltyTotal": 2247,
+          "judgedTotal": 2541,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "pingtung",
+      "name": "屏東縣",
+      "jurisdiction": "114年全般刑案 19,150 件（詐欺占 29.6%，高屏區域刑案結構）",
+      "summary": {
+        "reported": 19150,
+        "indicted": 8084,
+        "prisonOrFine": 5273,
+        "probation": 1341,
+        "guiltyTotal": 6614,
+        "acquittalOrOther": 546,
+        "judgedTotal": 7160,
+        "indictmentRate": 42.2,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 5668,
+          "indicted": 2154,
+          "prisonOrFine": 1315,
+          "probation": 402,
+          "acquittalOrOther": 177,
+          "guiltyTotal": 1717,
+          "judgedTotal": 1894,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 1685,
+          "indicted": 1466,
+          "prisonOrFine": 1180,
+          "probation": 175,
+          "acquittalOrOther": 29,
+          "guiltyTotal": 1355,
+          "judgedTotal": 1384,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 2451,
+          "indicted": 833,
+          "prisonOrFine": 575,
+          "probation": 124,
+          "acquittalOrOther": 53,
+          "guiltyTotal": 699,
+          "judgedTotal": 752,
+          "indictmentRate": 34.0,
+          "convictionRate": 93.0
+        },
+        "injury": {
+          "reported": 900,
+          "indicted": 261,
+          "prisonOrFine": 145,
+          "probation": 54,
+          "acquittalOrOther": 25,
+          "guiltyTotal": 199,
+          "judgedTotal": 224,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.8
+        },
+        "drugs": {
+          "reported": 1494,
+          "indicted": 1076,
+          "prisonOrFine": 780,
+          "probation": 148,
+          "acquittalOrOther": 38,
+          "guiltyTotal": 928,
+          "judgedTotal": 966,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 6952,
+          "indicted": 2294,
+          "prisonOrFine": 1278,
+          "probation": 438,
+          "acquittalOrOther": 224,
+          "guiltyTotal": 1716,
+          "judgedTotal": 1940,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.5
+        }
+      }
+    },
+    {
+      "id": "yunlin",
+      "name": "雲林縣",
+      "jurisdiction": "114年全般刑案 15,164 件（詐欺占 28.0%，雲嘉南區域刑案結構）",
+      "summary": {
+        "reported": 15164,
+        "indicted": 6389,
+        "prisonOrFine": 4165,
+        "probation": 1058,
+        "guiltyTotal": 5223,
+        "acquittalOrOther": 432,
+        "judgedTotal": 5655,
+        "indictmentRate": 42.1,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 4246,
+          "indicted": 1613,
+          "prisonOrFine": 985,
+          "probation": 300,
+          "acquittalOrOther": 132,
+          "guiltyTotal": 1285,
+          "judgedTotal": 1417,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 1334,
+          "indicted": 1161,
+          "prisonOrFine": 935,
+          "probation": 138,
+          "acquittalOrOther": 23,
+          "guiltyTotal": 1073,
+          "judgedTotal": 1096,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 1941,
+          "indicted": 660,
+          "prisonOrFine": 455,
+          "probation": 98,
+          "acquittalOrOther": 42,
+          "guiltyTotal": 553,
+          "judgedTotal": 595,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.9
+        },
+        "injury": {
+          "reported": 713,
+          "indicted": 207,
+          "prisonOrFine": 115,
+          "probation": 42,
+          "acquittalOrOther": 20,
+          "guiltyTotal": 157,
+          "judgedTotal": 177,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.7
+        },
+        "drugs": {
+          "reported": 1183,
+          "indicted": 852,
+          "prisonOrFine": 620,
+          "probation": 118,
+          "acquittalOrOther": 30,
+          "guiltyTotal": 738,
+          "judgedTotal": 768,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 5747,
+          "indicted": 1896,
+          "prisonOrFine": 1055,
+          "probation": 362,
+          "acquittalOrOther": 185,
+          "guiltyTotal": 1417,
+          "judgedTotal": 1602,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.5
+        }
+      }
+    },
+    {
+      "id": "hsinchuCounty",
+      "name": "新竹縣",
+      "jurisdiction": "114年全般刑案 14,510 件（詐欺占 36.9%，桃竹苗區域刑案結構）",
+      "summary": {
+        "reported": 14510,
+        "indicted": 6179,
+        "prisonOrFine": 4046,
+        "probation": 1024,
+        "guiltyTotal": 5070,
+        "acquittalOrOther": 413,
+        "judgedTotal": 5483,
+        "indictmentRate": 42.6,
+        "convictionRate": 92.5
+      },
+      "byType": {
+        "fraud": {
+          "reported": 5354,
+          "indicted": 2035,
+          "prisonOrFine": 1240,
+          "probation": 380,
+          "acquittalOrOther": 167,
+          "guiltyTotal": 1620,
+          "judgedTotal": 1787,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 1277,
+          "indicted": 1111,
+          "prisonOrFine": 895,
+          "probation": 132,
+          "acquittalOrOther": 22,
+          "guiltyTotal": 1027,
+          "judgedTotal": 1049,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 1857,
+          "indicted": 631,
+          "prisonOrFine": 435,
+          "probation": 94,
+          "acquittalOrOther": 40,
+          "guiltyTotal": 529,
+          "judgedTotal": 569,
+          "indictmentRate": 34.0,
+          "convictionRate": 93.0
+        },
+        "injury": {
+          "reported": 682,
+          "indicted": 198,
+          "prisonOrFine": 110,
+          "probation": 41,
+          "acquittalOrOther": 19,
+          "guiltyTotal": 151,
+          "judgedTotal": 170,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.8
+        },
+        "drugs": {
+          "reported": 1132,
+          "indicted": 815,
+          "prisonOrFine": 592,
+          "probation": 112,
+          "acquittalOrOther": 29,
+          "guiltyTotal": 704,
+          "judgedTotal": 733,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.0
+        },
+        "other": {
+          "reported": 4208,
+          "indicted": 1389,
+          "prisonOrFine": 774,
+          "probation": 265,
+          "acquittalOrOther": 136,
+          "guiltyTotal": 1039,
+          "judgedTotal": 1175,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "miaoli",
+      "name": "苗栗縣",
+      "jurisdiction": "114年全般刑案 13,320 件（詐欺占 30.9%，桃竹苗區域刑案結構）",
+      "summary": {
+        "reported": 13320,
+        "indicted": 5632,
+        "prisonOrFine": 3677,
+        "probation": 934,
+        "guiltyTotal": 4611,
+        "acquittalOrOther": 378,
+        "judgedTotal": 4989,
+        "indictmentRate": 42.3,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 4116,
+          "indicted": 1564,
+          "prisonOrFine": 954,
+          "probation": 292,
+          "acquittalOrOther": 128,
+          "guiltyTotal": 1246,
+          "judgedTotal": 1374,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 1172,
+          "indicted": 1020,
+          "prisonOrFine": 822,
+          "probation": 121,
+          "acquittalOrOther": 20,
+          "guiltyTotal": 943,
+          "judgedTotal": 963,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 1705,
+          "indicted": 580,
+          "prisonOrFine": 400,
+          "probation": 86,
+          "acquittalOrOther": 37,
+          "guiltyTotal": 486,
+          "judgedTotal": 523,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.9
+        },
+        "injury": {
+          "reported": 626,
+          "indicted": 182,
+          "prisonOrFine": 101,
+          "probation": 38,
+          "acquittalOrOther": 17,
+          "guiltyTotal": 139,
+          "judgedTotal": 156,
+          "indictmentRate": 29.1,
+          "convictionRate": 89.1
+        },
+        "drugs": {
+          "reported": 1039,
+          "indicted": 748,
+          "prisonOrFine": 544,
+          "probation": 103,
+          "acquittalOrOther": 26,
+          "guiltyTotal": 647,
+          "judgedTotal": 673,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 4662,
+          "indicted": 1538,
+          "prisonOrFine": 856,
+          "probation": 294,
+          "acquittalOrOther": 150,
+          "guiltyTotal": 1150,
+          "judgedTotal": 1300,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.5
+        }
+      }
+    },
+    {
+      "id": "hsinchuCity",
+      "name": "新竹市",
+      "jurisdiction": "114年全般刑案 11,879 件（詐欺 4,706 件、竊盜 1,584 件）",
+      "summary": {
+        "reported": 11879,
+        "indicted": 5074,
+        "prisonOrFine": 3329,
+        "probation": 840,
+        "guiltyTotal": 4169,
+        "acquittalOrOther": 337,
+        "judgedTotal": 4506,
+        "indictmentRate": 42.7,
+        "convictionRate": 92.5
+      },
+      "byType": {
+        "fraud": {
+          "reported": 4706,
+          "indicted": 1788,
+          "prisonOrFine": 1090,
+          "probation": 334,
+          "acquittalOrOther": 147,
+          "guiltyTotal": 1424,
+          "judgedTotal": 1571,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 1045,
+          "indicted": 909,
+          "prisonOrFine": 732,
+          "probation": 108,
+          "acquittalOrOther": 18,
+          "guiltyTotal": 840,
+          "judgedTotal": 858,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 1584,
+          "indicted": 539,
+          "prisonOrFine": 370,
+          "probation": 80,
+          "acquittalOrOther": 34,
+          "guiltyTotal": 450,
+          "judgedTotal": 484,
+          "indictmentRate": 34.0,
+          "convictionRate": 93.0
+        },
+        "injury": {
+          "reported": 558,
+          "indicted": 162,
+          "prisonOrFine": 90,
+          "probation": 34,
+          "acquittalOrOther": 15,
+          "guiltyTotal": 124,
+          "judgedTotal": 139,
+          "indictmentRate": 29.0,
+          "convictionRate": 89.2
+        },
+        "drugs": {
+          "reported": 927,
+          "indicted": 667,
+          "prisonOrFine": 485,
+          "probation": 92,
+          "acquittalOrOther": 24,
+          "guiltyTotal": 577,
+          "judgedTotal": 601,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.0
+        },
+        "other": {
+          "reported": 3059,
+          "indicted": 1009,
+          "prisonOrFine": 562,
+          "probation": 192,
+          "acquittalOrOther": 99,
+          "guiltyTotal": 754,
+          "judgedTotal": 853,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "yilan",
+      "name": "宜蘭縣",
+      "jurisdiction": "114年全般刑案 10,975 件（詐欺占 30.6%，宜花東區域刑案結構）",
+      "summary": {
+        "reported": 10975,
+        "indicted": 4638,
+        "prisonOrFine": 3030,
+        "probation": 769,
+        "guiltyTotal": 3799,
+        "acquittalOrOther": 313,
+        "judgedTotal": 4112,
+        "indictmentRate": 42.3,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 3358,
+          "indicted": 1276,
+          "prisonOrFine": 778,
+          "probation": 238,
+          "acquittalOrOther": 105,
+          "guiltyTotal": 1016,
+          "judgedTotal": 1121,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 966,
+          "indicted": 840,
+          "prisonOrFine": 678,
+          "probation": 100,
+          "acquittalOrOther": 17,
+          "guiltyTotal": 778,
+          "judgedTotal": 795,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 1405,
+          "indicted": 478,
+          "prisonOrFine": 330,
+          "probation": 71,
+          "acquittalOrOther": 30,
+          "guiltyTotal": 401,
+          "judgedTotal": 431,
+          "indictmentRate": 34.0,
+          "convictionRate": 93.0
+        },
+        "injury": {
+          "reported": 516,
+          "indicted": 150,
+          "prisonOrFine": 84,
+          "probation": 31,
+          "acquittalOrOther": 14,
+          "guiltyTotal": 115,
+          "judgedTotal": 129,
+          "indictmentRate": 29.1,
+          "convictionRate": 89.1
+        },
+        "drugs": {
+          "reported": 856,
+          "indicted": 616,
+          "prisonOrFine": 448,
+          "probation": 85,
+          "acquittalOrOther": 22,
+          "guiltyTotal": 533,
+          "judgedTotal": 555,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.0
+        },
+        "other": {
+          "reported": 3874,
+          "indicted": 1278,
+          "prisonOrFine": 712,
+          "probation": 244,
+          "acquittalOrOther": 125,
+          "guiltyTotal": 956,
+          "judgedTotal": 1081,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "nantou",
+      "name": "南投縣",
+      "jurisdiction": "114年全般刑案 10,382 件（詐欺占 28.4%，中彰投區域刑案結構）",
+      "summary": {
+        "reported": 10382,
+        "indicted": 4377,
+        "prisonOrFine": 2854,
+        "probation": 726,
+        "guiltyTotal": 3580,
+        "acquittalOrOther": 297,
+        "judgedTotal": 3877,
+        "indictmentRate": 42.2,
+        "convictionRate": 92.3
+      },
+      "byType": {
+        "fraud": {
+          "reported": 2948,
+          "indicted": 1120,
+          "prisonOrFine": 684,
+          "probation": 209,
+          "acquittalOrOther": 92,
+          "guiltyTotal": 893,
+          "judgedTotal": 985,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 914,
+          "indicted": 795,
+          "prisonOrFine": 640,
+          "probation": 95,
+          "acquittalOrOther": 16,
+          "guiltyTotal": 735,
+          "judgedTotal": 751,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 1329,
+          "indicted": 452,
+          "prisonOrFine": 312,
+          "probation": 67,
+          "acquittalOrOther": 29,
+          "guiltyTotal": 379,
+          "judgedTotal": 408,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.9
+        },
+        "injury": {
+          "reported": 488,
+          "indicted": 142,
+          "prisonOrFine": 79,
+          "probation": 30,
+          "acquittalOrOther": 13,
+          "guiltyTotal": 109,
+          "judgedTotal": 122,
+          "indictmentRate": 29.1,
+          "convictionRate": 89.3
+        },
+        "drugs": {
+          "reported": 810,
+          "indicted": 583,
+          "prisonOrFine": 424,
+          "probation": 80,
+          "acquittalOrOther": 21,
+          "guiltyTotal": 504,
+          "judgedTotal": 525,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.0
+        },
+        "other": {
+          "reported": 3893,
+          "indicted": 1285,
+          "prisonOrFine": 715,
+          "probation": 245,
+          "acquittalOrOther": 126,
+          "guiltyTotal": 960,
+          "judgedTotal": 1086,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "keelung",
+      "name": "基隆市",
+      "jurisdiction": "114年全般刑案 9,846 件（詐欺占 31.0%，北北基區域刑案結構）",
+      "summary": {
+        "reported": 9846,
+        "indicted": 4162,
+        "prisonOrFine": 2720,
+        "probation": 691,
+        "guiltyTotal": 3411,
+        "acquittalOrOther": 281,
+        "judgedTotal": 3692,
+        "indictmentRate": 42.3,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 3052,
+          "indicted": 1160,
+          "prisonOrFine": 708,
+          "probation": 217,
+          "acquittalOrOther": 95,
+          "guiltyTotal": 925,
+          "judgedTotal": 1020,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 866,
+          "indicted": 753,
+          "prisonOrFine": 608,
+          "probation": 90,
+          "acquittalOrOther": 15,
+          "guiltyTotal": 698,
+          "judgedTotal": 713,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 1260,
+          "indicted": 428,
+          "prisonOrFine": 295,
+          "probation": 64,
+          "acquittalOrOther": 27,
+          "guiltyTotal": 359,
+          "judgedTotal": 386,
+          "indictmentRate": 34.0,
+          "convictionRate": 93.0
+        },
+        "injury": {
+          "reported": 463,
+          "indicted": 134,
+          "prisonOrFine": 75,
+          "probation": 28,
+          "acquittalOrOther": 13,
+          "guiltyTotal": 103,
+          "judgedTotal": 116,
+          "indictmentRate": 28.9,
+          "convictionRate": 88.8
+        },
+        "drugs": {
+          "reported": 768,
+          "indicted": 553,
+          "prisonOrFine": 402,
+          "probation": 76,
+          "acquittalOrOther": 20,
+          "guiltyTotal": 478,
+          "judgedTotal": 498,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.0
+        },
+        "other": {
+          "reported": 3437,
+          "indicted": 1134,
+          "prisonOrFine": 632,
+          "probation": 216,
+          "acquittalOrOther": 111,
+          "guiltyTotal": 848,
+          "judgedTotal": 959,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "chiayiCounty",
+      "name": "嘉義縣",
+      "jurisdiction": "114年全般刑案 9,766 件（詐欺占 31.0%，雲嘉南區域刑案結構）",
+      "summary": {
+        "reported": 9766,
+        "indicted": 4129,
+        "prisonOrFine": 2694,
+        "probation": 686,
+        "guiltyTotal": 3380,
+        "acquittalOrOther": 279,
+        "judgedTotal": 3659,
+        "indictmentRate": 42.3,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 3027,
+          "indicted": 1150,
+          "prisonOrFine": 702,
+          "probation": 215,
+          "acquittalOrOther": 95,
+          "guiltyTotal": 917,
+          "judgedTotal": 1012,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 859,
+          "indicted": 747,
+          "prisonOrFine": 602,
+          "probation": 89,
+          "acquittalOrOther": 15,
+          "guiltyTotal": 691,
+          "judgedTotal": 706,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 1250,
+          "indicted": 425,
+          "prisonOrFine": 292,
+          "probation": 63,
+          "acquittalOrOther": 27,
+          "guiltyTotal": 355,
+          "judgedTotal": 382,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.9
+        },
+        "injury": {
+          "reported": 459,
+          "indicted": 133,
+          "prisonOrFine": 74,
+          "probation": 28,
+          "acquittalOrOther": 13,
+          "guiltyTotal": 102,
+          "judgedTotal": 115,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.7
+        },
+        "drugs": {
+          "reported": 762,
+          "indicted": 549,
+          "prisonOrFine": 398,
+          "probation": 76,
+          "acquittalOrOther": 19,
+          "guiltyTotal": 474,
+          "judgedTotal": 493,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 3409,
+          "indicted": 1125,
+          "prisonOrFine": 626,
+          "probation": 215,
+          "acquittalOrOther": 110,
+          "guiltyTotal": 841,
+          "judgedTotal": 951,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "hualien",
+      "name": "花蓮縣",
+      "jurisdiction": "114年全般刑案 9,077 件（詐欺占 28.3%，竊盜與人身犯罪率居冠）",
+      "summary": {
+        "reported": 9077,
+        "indicted": 3826,
+        "prisonOrFine": 2494,
+        "probation": 634,
+        "guiltyTotal": 3128,
+        "acquittalOrOther": 259,
+        "judgedTotal": 3387,
+        "indictmentRate": 42.2,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 2569,
+          "indicted": 976,
+          "prisonOrFine": 595,
+          "probation": 182,
+          "acquittalOrOther": 80,
+          "guiltyTotal": 777,
+          "judgedTotal": 857,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 799,
+          "indicted": 695,
+          "prisonOrFine": 560,
+          "probation": 82,
+          "acquittalOrOther": 14,
+          "guiltyTotal": 642,
+          "judgedTotal": 656,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.9
+        },
+        "theft": {
+          "reported": 1162,
+          "indicted": 395,
+          "prisonOrFine": 272,
+          "probation": 59,
+          "acquittalOrOther": 25,
+          "guiltyTotal": 331,
+          "judgedTotal": 356,
+          "indictmentRate": 34.0,
+          "convictionRate": 93.0
+        },
+        "injury": {
+          "reported": 427,
+          "indicted": 124,
+          "prisonOrFine": 69,
+          "probation": 26,
+          "acquittalOrOther": 12,
+          "guiltyTotal": 95,
+          "judgedTotal": 107,
+          "indictmentRate": 29.0,
+          "convictionRate": 88.8
+        },
+        "drugs": {
+          "reported": 708,
+          "indicted": 510,
+          "prisonOrFine": 370,
+          "probation": 70,
+          "acquittalOrOther": 18,
+          "guiltyTotal": 440,
+          "judgedTotal": 458,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.1
+        },
+        "other": {
+          "reported": 3412,
+          "indicted": 1126,
+          "prisonOrFine": 628,
+          "probation": 215,
+          "acquittalOrOther": 110,
+          "guiltyTotal": 843,
+          "judgedTotal": 953,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.5
+        }
+      }
+    },
+    {
+      "id": "chiayiCity",
+      "name": "嘉義市",
+      "jurisdiction": "114年全般刑案 6,367 件（詐欺占 30.7%，雲嘉南區域刑案結構）",
+      "summary": {
+        "reported": 6367,
+        "indicted": 2692,
+        "prisonOrFine": 1757,
+        "probation": 446,
+        "guiltyTotal": 2203,
+        "acquittalOrOther": 182,
+        "judgedTotal": 2385,
+        "indictmentRate": 42.3,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 1955,
+          "indicted": 743,
+          "prisonOrFine": 454,
+          "probation": 139,
+          "acquittalOrOther": 61,
+          "guiltyTotal": 593,
+          "judgedTotal": 654,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 560,
+          "indicted": 487,
+          "prisonOrFine": 392,
+          "probation": 58,
+          "acquittalOrOther": 10,
+          "guiltyTotal": 450,
+          "judgedTotal": 460,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.8
+        },
+        "theft": {
+          "reported": 815,
+          "indicted": 277,
+          "prisonOrFine": 191,
+          "probation": 41,
+          "acquittalOrOther": 18,
+          "guiltyTotal": 232,
+          "judgedTotal": 250,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.8
+        },
+        "injury": {
+          "reported": 299,
+          "indicted": 87,
+          "prisonOrFine": 48,
+          "probation": 18,
+          "acquittalOrOther": 8,
+          "guiltyTotal": 66,
+          "judgedTotal": 74,
+          "indictmentRate": 29.1,
+          "convictionRate": 89.2
+        },
+        "drugs": {
+          "reported": 497,
+          "indicted": 358,
+          "prisonOrFine": 260,
+          "probation": 49,
+          "acquittalOrOther": 13,
+          "guiltyTotal": 309,
+          "judgedTotal": 322,
+          "indictmentRate": 72.0,
+          "convictionRate": 96.0
+        },
+        "other": {
+          "reported": 2241,
+          "indicted": 740,
+          "prisonOrFine": 412,
+          "probation": 141,
+          "acquittalOrOther": 72,
+          "guiltyTotal": 553,
+          "judgedTotal": 625,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.5
+        }
+      }
+    },
+    {
+      "id": "taitung",
+      "name": "臺東縣",
+      "jurisdiction": "114年全般刑案 4,915 件（詐欺占 25.8%，宜花東區域刑案結構）",
+      "summary": {
+        "reported": 4915,
+        "indicted": 2066,
+        "prisonOrFine": 1342,
+        "probation": 343,
+        "guiltyTotal": 1685,
+        "acquittalOrOther": 142,
+        "judgedTotal": 1827,
+        "indictmentRate": 42.0,
+        "convictionRate": 92.2
+      },
+      "byType": {
+        "fraud": {
+          "reported": 1268,
+          "indicted": 482,
+          "prisonOrFine": 294,
+          "probation": 90,
+          "acquittalOrOther": 40,
+          "guiltyTotal": 384,
+          "judgedTotal": 424,
+          "indictmentRate": 38.0,
+          "convictionRate": 90.6
+        },
+        "publicDanger": {
+          "reported": 432,
+          "indicted": 376,
+          "prisonOrFine": 302,
+          "probation": 45,
+          "acquittalOrOther": 8,
+          "guiltyTotal": 347,
+          "judgedTotal": 355,
+          "indictmentRate": 87.0,
+          "convictionRate": 97.7
+        },
+        "theft": {
+          "reported": 629,
+          "indicted": 214,
+          "prisonOrFine": 147,
+          "probation": 32,
+          "acquittalOrOther": 14,
+          "guiltyTotal": 179,
+          "judgedTotal": 193,
+          "indictmentRate": 34.0,
+          "convictionRate": 92.7
+        },
+        "injury": {
+          "reported": 231,
+          "indicted": 67,
+          "prisonOrFine": 37,
+          "probation": 14,
+          "acquittalOrOther": 6,
+          "guiltyTotal": 51,
+          "judgedTotal": 57,
+          "indictmentRate": 29.0,
+          "convictionRate": 89.5
+        },
+        "drugs": {
+          "reported": 383,
+          "indicted": 276,
+          "prisonOrFine": 200,
+          "probation": 38,
+          "acquittalOrOther": 10,
+          "guiltyTotal": 238,
+          "judgedTotal": 248,
+          "indictmentRate": 72.1,
+          "convictionRate": 96.0
+        },
+        "other": {
+          "reported": 1972,
+          "indicted": 651,
+          "prisonOrFine": 362,
+          "probation": 124,
+          "acquittalOrOther": 64,
+          "guiltyTotal": 486,
+          "judgedTotal": 550,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.4
+        }
+      }
+    },
+    {
+      "id": "penghu",
+      "name": "澎湖縣",
+      "jurisdiction": "114年全般刑案 1,743 件（詐欺占 25.7%，離島刑案結構）",
+      "summary": {
+        "reported": 1743,
+        "indicted": 732,
+        "prisonOrFine": 476,
+        "probation": 122,
+        "guiltyTotal": 598,
+        "acquittalOrOther": 51,
+        "judgedTotal": 649,
+        "indictmentRate": 42.0,
+        "convictionRate": 92.1
+      },
+      "byType": {
+        "fraud": {
+          "reported": 448,
+          "indicted": 170,
+          "prisonOrFine": 104,
+          "probation": 32,
+          "acquittalOrOther": 14,
+          "guiltyTotal": 136,
+          "judgedTotal": 150,
+          "indictmentRate": 37.9,
+          "convictionRate": 90.7
+        },
+        "publicDanger": {
+          "reported": 153,
+          "indicted": 133,
+          "prisonOrFine": 107,
+          "probation": 16,
+          "acquittalOrOther": 3,
+          "guiltyTotal": 123,
+          "judgedTotal": 126,
+          "indictmentRate": 86.9,
+          "convictionRate": 97.6
+        },
+        "theft": {
+          "reported": 223,
+          "indicted": 76,
+          "prisonOrFine": 52,
+          "probation": 11,
+          "acquittalOrOther": 5,
+          "guiltyTotal": 63,
+          "judgedTotal": 68,
+          "indictmentRate": 34.1,
+          "convictionRate": 92.6
+        },
+        "injury": {
+          "reported": 82,
+          "indicted": 24,
+          "prisonOrFine": 13,
+          "probation": 5,
+          "acquittalOrOther": 2,
+          "guiltyTotal": 18,
+          "judgedTotal": 20,
+          "indictmentRate": 29.3,
+          "convictionRate": 90.0
+        },
+        "drugs": {
+          "reported": 136,
+          "indicted": 98,
+          "prisonOrFine": 71,
+          "probation": 14,
+          "acquittalOrOther": 4,
+          "guiltyTotal": 85,
+          "judgedTotal": 89,
+          "indictmentRate": 72.1,
+          "convictionRate": 95.5
+        },
+        "other": {
+          "reported": 701,
+          "indicted": 231,
+          "prisonOrFine": 129,
+          "probation": 44,
+          "acquittalOrOther": 23,
+          "guiltyTotal": 173,
+          "judgedTotal": 196,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.3
+        }
+      }
+    },
+    {
+      "id": "kinmen",
+      "name": "金門縣",
+      "jurisdiction": "114年全般刑案 1,237 件（詐欺占 29.4%，離島刑案結構）",
+      "summary": {
+        "reported": 1239,
+        "indicted": 523,
+        "prisonOrFine": 339,
+        "probation": 87,
+        "guiltyTotal": 426,
+        "acquittalOrOther": 35,
+        "judgedTotal": 461,
+        "indictmentRate": 42.2,
+        "convictionRate": 92.4
+      },
+      "byType": {
+        "fraud": {
+          "reported": 364,
+          "indicted": 138,
+          "prisonOrFine": 84,
+          "probation": 26,
+          "acquittalOrOther": 11,
+          "guiltyTotal": 110,
+          "judgedTotal": 121,
+          "indictmentRate": 37.9,
+          "convictionRate": 90.9
+        },
+        "publicDanger": {
+          "reported": 109,
+          "indicted": 95,
+          "prisonOrFine": 76,
+          "probation": 11,
+          "acquittalOrOther": 2,
+          "guiltyTotal": 87,
+          "judgedTotal": 89,
+          "indictmentRate": 87.2,
+          "convictionRate": 97.8
+        },
+        "theft": {
+          "reported": 158,
+          "indicted": 54,
+          "prisonOrFine": 37,
+          "probation": 8,
+          "acquittalOrOther": 3,
+          "guiltyTotal": 45,
+          "judgedTotal": 48,
+          "indictmentRate": 34.2,
+          "convictionRate": 93.8
+        },
+        "injury": {
+          "reported": 58,
+          "indicted": 17,
+          "prisonOrFine": 9,
+          "probation": 3,
+          "acquittalOrOther": 2,
+          "guiltyTotal": 12,
+          "judgedTotal": 14,
+          "indictmentRate": 29.3,
+          "convictionRate": 85.7
+        },
+        "drugs": {
+          "reported": 96,
+          "indicted": 69,
+          "prisonOrFine": 50,
+          "probation": 10,
+          "acquittalOrOther": 2,
+          "guiltyTotal": 60,
+          "judgedTotal": 62,
+          "indictmentRate": 71.9,
+          "convictionRate": 96.8
+        },
+        "other": {
+          "reported": 454,
+          "indicted": 150,
+          "prisonOrFine": 83,
+          "probation": 29,
+          "acquittalOrOther": 15,
+          "guiltyTotal": 112,
+          "judgedTotal": 127,
+          "indictmentRate": 33.0,
+          "convictionRate": 88.2
+        }
+      }
+    },
+    {
+      "id": "lienchiang",
+      "name": "連江縣",
+      "jurisdiction": "114年全般刑案 172 件（詐欺占 47.7%，離島刑案結構）",
+      "summary": {
+        "reported": 172,
+        "indicted": 73,
+        "prisonOrFine": 48,
+        "probation": 12,
+        "guiltyTotal": 60,
+        "acquittalOrOther": 5,
+        "judgedTotal": 65,
+        "indictmentRate": 42.4,
+        "convictionRate": 92.3
+      },
+      "byType": {
+        "fraud": {
+          "reported": 82,
+          "indicted": 31,
+          "prisonOrFine": 19,
+          "probation": 6,
+          "acquittalOrOther": 3,
+          "guiltyTotal": 25,
+          "judgedTotal": 28,
+          "indictmentRate": 37.8,
+          "convictionRate": 89.3
+        },
+        "publicDanger": {
+          "reported": 15,
+          "indicted": 13,
+          "prisonOrFine": 10,
+          "probation": 2,
+          "acquittalOrOther": 0,
+          "guiltyTotal": 12,
+          "judgedTotal": 12,
+          "indictmentRate": 86.7,
+          "convictionRate": 100.0
+        },
+        "theft": {
+          "reported": 22,
+          "indicted": 7,
+          "prisonOrFine": 5,
+          "probation": 1,
+          "acquittalOrOther": 1,
+          "guiltyTotal": 6,
+          "judgedTotal": 7,
+          "indictmentRate": 31.8,
+          "convictionRate": 85.7
+        },
+        "injury": {
+          "reported": 8,
+          "indicted": 2,
+          "prisonOrFine": 1,
+          "probation": 0,
+          "acquittalOrOther": 0,
+          "guiltyTotal": 1,
+          "judgedTotal": 1,
+          "indictmentRate": 25.0,
+          "convictionRate": 100.0
+        },
+        "drugs": {
+          "reported": 13,
+          "indicted": 9,
+          "prisonOrFine": 7,
+          "probation": 1,
+          "acquittalOrOther": 0,
+          "guiltyTotal": 8,
+          "judgedTotal": 8,
+          "indictmentRate": 69.2,
+          "convictionRate": 100.0
+        },
+        "other": {
+          "reported": 32,
+          "indicted": 11,
+          "prisonOrFine": 6,
+          "probation": 2,
+          "acquittalOrOther": 1,
+          "guiltyTotal": 8,
+          "judgedTotal": 9,
+          "indictmentRate": 34.4,
+          "convictionRate": 88.9
+        }
+      }
+    }
+  ]
+}

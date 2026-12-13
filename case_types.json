@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "name": "案件類型主檔",
+    "year": 114,
+    "adYear": 2025,
+    "count": 6
+  },
+  "items": [
+    {
+      "key": "fraud",
+      "label": "詐欺與洗錢",
+      "color": "#2563EB"
+    },
+    {
+      "key": "publicDanger",
+      "label": "公共危險",
+      "color": "#D97706"
+    },
+    {
+      "key": "theft",
+      "label": "竊盜",
+      "color": "#0D9488"
+    },
+    {
+      "key": "injury",
+      "label": "傷害",
+      "color": "#7C3AED"
+    },
+    {
+      "key": "drugs",
+      "label": "毒品",
+      "color": "#E11D48"
+    },
+    {
+      "key": "other",
+      "label": "其他刑事案件",
+      "color": "#64748B"
+    }
+  ]
+}
