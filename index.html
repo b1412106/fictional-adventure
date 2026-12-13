@@ -490,6 +490,7 @@
       mapRegions: 'database/map_regions.json',
       counties: 'database/counties_crime_stats.json',
     };
+    const DB_CACHE_VERSION = '2026-12-13';
 
     const DB = {
       index: null,
@@ -557,10 +558,10 @@
     async function loadDatabase() {
       try {
         const [idxRes, ctRes, mrRes, coRes] = await Promise.all([
-          fetch(DB_FILES.index),
-          fetch(DB_FILES.caseTypes),
-          fetch(DB_FILES.mapRegions),
-          fetch(DB_FILES.counties),
+          fetch(`${DB_FILES.index}?v=${DB_CACHE_VERSION}`),
+          fetch(`${DB_FILES.caseTypes}?v=${DB_CACHE_VERSION}`),
+          fetch(`${DB_FILES.mapRegions}?v=${DB_CACHE_VERSION}`),
+          fetch(`${DB_FILES.counties}?v=${DB_CACHE_VERSION}`),
         ]);
         if (!idxRes.ok || !ctRes.ok || !mrRes.ok || !coRes.ok) {
           throw new Error('無法讀取 database 索引或分表檔案');
@@ -1190,8 +1191,7 @@
             [`"${m.name}"`, m.reported, m.indicted, m.indictmentRate.toFixed(1), m.judgedTotal, m.guiltyTotal, m.convictionRate.toFixed(1)].join(',')
           ),
         ];
-        const blob = new Blob(['﻿' + lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
