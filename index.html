@@ -456,6 +456,7 @@
       caseType: null,
       caseTypeIndictment: null,
     };
+    let chartLibraryWarningShown = false;
 
     function formatNum(num) {
       return Number(num || 0).toLocaleString('zh-Hant-TW');
@@ -723,6 +724,11 @@
     }
 
     function renderCharts(metricsList) {
+      const chartAvailable = typeof Chart !== 'undefined';
+      if (!chartAvailable && !chartLibraryWarningShown) {
+        showToast('圖表程式載入失敗；案件類型篩選仍可使用。', 'info');
+        chartLibraryWarningShown = true;
+      }
       const isIndRate = state.indictmentMode === 'rate';
       const isVerRate = state.verdictMode === 'rate';
       const hasHighlight = Boolean(state.highlightedCounty);
@@ -768,7 +774,7 @@
 
       if (charts.countyIndictment) charts.countyIndictment.destroy();
       const ctx1 = document.getElementById('chartCountyIndictment');
-      if (ctx1 && ctx1.isConnected) {
+      if (chartAvailable && ctx1 && ctx1.isConnected) {
         charts.countyIndictment = new Chart(ctx1, {
           type: 'bar',
           data: { labels: sortedForBar1.map((d) => d.name), datasets: dataset1 },
@@ -798,7 +804,7 @@
       const sortedForBar2 = [...metricsList].sort((a, b) => b.judgedTotal - a.judgedTotal);
       if (charts.verdictStack) charts.verdictStack.destroy();
       const ctx2 = document.getElementById('chartVerdictStack');
-      if (ctx2 && ctx2.isConnected) {
+      if (chartAvailable && ctx2 && ctx2.isConnected) {
         charts.verdictStack = new Chart(ctx2, {
           type: 'bar',
           data: {
@@ -893,7 +899,7 @@
 
       if (charts.caseType) charts.caseType.destroy();
       const ctx3 = document.getElementById('chartCaseType');
-      if (ctx3 && ctx3.isConnected) {
+      if (chartAvailable && ctx3 && ctx3.isConnected) {
         charts.caseType = new Chart(ctx3, {
           type: 'doughnut',
           data: {
@@ -940,7 +946,7 @@
         .join('');
       if (charts.caseTypeIndictment) charts.caseTypeIndictment.destroy();
       const ctx4 = document.getElementById('chartCaseTypeIndictment');
-      if (ctx4 && ctx4.isConnected) {
+      if (chartAvailable && ctx4 && ctx4.isConnected) {
         charts.caseTypeIndictment = new Chart(ctx4, {
           type: 'bar',
           data: {
