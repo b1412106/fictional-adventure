@@ -96,9 +96,6 @@
           <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
             台灣 22 縣市報案收案、案件類型、起訴與判決結果儀表板
           </h1>
-          <p class="text-xs sm:text-sm text-slate-300">
-            資料已拆分至 <code class="text-sky-300">database/index.json</code> 與分表 JSON，點擊行政區地圖縣市突顯焦點並同步檢視各項指標
-          </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -142,10 +139,7 @@
         <div class="lg:col-span-7 bg-slate-50/90 rounded-2xl border border-slate-200/80 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
-              <h2 class="text-sm sm:text-base font-bold text-slate-900">台灣 22 縣市行政區地圖（點擊縣市突顯對照）</h2>
-              <p class="text-xs text-slate-500">
-                點選縣市後右側同步顯示該縣市案件類型比例，其餘縣市自動降低飽和度；再點一次或按「顯示全國」可還原
-              </p>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">台灣 22 縣市行政區地圖</h2>
             </div>
             <button
               id="btnClearMapHighlight"
@@ -192,9 +186,6 @@
                 <h2 id="typeStructureTitle" class="text-base sm:text-lg font-bold text-slate-900">
                   全國案件類型結構分析
                 </h2>
-                <p id="typeStructureSubtitle" class="text-xs text-slate-500 mt-0.5">
-                  預設顯示全國各案件類型報案／收案比例；點擊左側地圖或下方表格縣市可切換為該縣市比例
-                </p>
               </div>
               <div class="flex items-center gap-1.5">
                 <button
@@ -253,10 +244,6 @@
             <div id="caseTypeProportionList" class="space-y-1.5"></div>
           </div>
 
-          <div class="pt-3 border-t border-slate-200/80 flex flex-col gap-1 text-xs text-slate-600">
-            <div id="activeFilterSummary" class="flex flex-wrap items-center gap-1.5"></div>
-            <div id="jurisdictionNote" class="text-slate-500"></div>
-          </div>
         </div>
       </div>
     </section>
@@ -268,9 +255,6 @@
           <p id="kpiReportedLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500">報案／偵查收案數（全國）</p>
           <p id="kpiReported" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">--</p>
         </div>
-        <p id="kpiReportedSub" class="mt-3 text-xs text-slate-500 leading-relaxed">
-          涵蓋警政移送與地檢署直接分案偵查件數
-        </p>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
@@ -283,9 +267,6 @@
             </span>
           </div>
         </div>
-        <p id="kpiIndictedSub" class="mt-3 text-xs text-slate-500 leading-relaxed">
-          起訴率為「實際起訴數 ÷ 報案／收案數」（不含不起訴／緩起訴／簽結）
-        </p>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
@@ -293,9 +274,6 @@
           <p id="kpiJudgedLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500">一審／終結判決數（全國）</p>
           <p id="kpiJudged" class="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">--</p>
         </div>
-        <p id="kpiJudgedSub" class="mt-3 text-xs text-slate-500 leading-relaxed">
-          包含有罪科刑（徒刑／罰金）、宣告緩刑，以及無罪／免訴／不受理等終結件數
-        </p>
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 flex flex-col justify-between">
@@ -306,9 +284,6 @@
             <span id="kpiConvictionCount" class="text-xs font-medium text-slate-500 tabular-nums">(-- 件)</span>
           </div>
         </div>
-        <p id="kpiConvictionBreakdown" class="mt-3 text-xs text-slate-500 leading-relaxed">
-          徒刑／罰金科刑 --% · 緩刑 --% · 無罪／其他 --%
-        </p>
       </div>
     </section>
 
@@ -319,11 +294,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h2 class="text-base sm:text-lg font-bold text-slate-900">1. 各縣市報案／收案數與實際起訴數比較</h2>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700">核心比較</span>
             </div>
-            <p id="chart1Subtitle" class="text-xs text-slate-500 mt-0.5">
-              涵蓋全國 22 縣市報案／收案與實際起訴對照（點擊縣市或長條可突顯對照）
-            </p>
           </div>
           <button
             id="btnToggleIndictmentMode"
@@ -343,11 +314,7 @@
           <div>
             <div class="flex items-center gap-2">
               <h2 class="text-base sm:text-lg font-bold text-slate-900">2. 各縣市判決結果比較</h2>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">核心比較</span>
             </div>
-            <p id="chart2Subtitle" class="text-xs text-slate-500 mt-0.5">
-              比較全國 22 縣市有罪科刑、宣告緩刑與無罪／免訴／不受理分布
-            </p>
           </div>
           <button
             id="btnToggleVerdictMode"
@@ -369,23 +336,14 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-base sm:text-lg font-bold text-slate-900">全國案件起訴率（114年）</h2>
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">件數口徑</span>
-            <span id="typeIndictmentScopeBadge" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
-              全國統計
-            </span>
           </div>
-          <p id="typeIndictmentSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">
-            起訴率 = 起訴件數 ÷ 偵查新收案件數；僅呈現 CSV 有同年度、同單位分子與分母的指標。
-          </p>
         </div>
-        <div id="typeIndictmentInsights" class="flex flex-wrap items-center gap-2 text-xs"></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-7 bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-800">可驗證的全國起訴率（%）</h3>
-            <span class="text-[11px] text-slate-500">全國年度數據</span>
+            <h3 class="text-sm font-bold text-slate-800">全國起訴率（%）</h3>
           </div>
           <div class="relative h-[300px] sm:h-[320px] w-full">
             <canvas id="chartCaseTypeIndictment"></canvas>
@@ -395,10 +353,8 @@
         <div class="lg:col-span-5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-800">起訴件數／新收件數</h3>
-            <span class="text-xs text-slate-500">單位：件</span>
           </div>
           <div id="caseTypeIndictmentList" class="space-y-2"></div>
-          <p id="caseTypeIndictmentNote" class="text-xs leading-relaxed text-slate-500"></p>
         </div>
       </div>
     </section>
@@ -408,9 +364,6 @@
       <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-900">22 縣市關鍵指標明細表</h2>
-          <p class="text-xs text-slate-500 mt-0.5">
-            點擊欄位標題可重新排序；點擊任一縣市列可於地圖、圖表與案件類型結構分析中突顯該縣市
-          </p>
         </div>
         <input
           id="tableSearchInput"
@@ -467,21 +420,6 @@
       </div>
     </section>
 
-    <!-- 5. 資料庫結構與資料來源說明 -->
-    <section aria-label="資料說明與資料庫索引" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">資料庫結構（Index Database）與統計說明</h2>
-          <p class="text-xs text-slate-500 mt-0.5">
-            索引檔：<code class="text-slate-800">database/index.json</code> · 分表：<code class="text-slate-800">database/case_types.json</code>、<code class="text-slate-800">database/map_regions.json</code>、<code class="text-slate-800">database/counties_crime_stats.json</code>
-          </p>
-        </div>
-        <span class="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-          114年（2025）統計基準
-        </span>
-      </div>
-      <div id="dbIndexSummary" class="text-xs text-slate-600 leading-relaxed"></div>
-    </section>
   </main>
 
   <script>
@@ -736,11 +674,7 @@
       });
     }
 
-    function updateFilterUI(metricsList, summary) {
-      const caseTypeLabel =
-        state.caseType === 'ALL'
-          ? '全部案件類型'
-          : DB.caseTypes.find((t) => t.key === state.caseType)?.label || state.caseType;
+    function updateFilterUI(metricsList) {
       const focusedCounty = state.highlightedCounty
         ? metricsList.find((m) => m.id === state.highlightedCounty) || null
         : null;
@@ -750,44 +684,23 @@
       document.getElementById('btnClearTypeFocus').classList.toggle('hidden', state.caseType === 'ALL');
 
       const structureTitle = document.getElementById('typeStructureTitle');
-      const structureSubtitle = document.getElementById('typeStructureSubtitle');
       const structureBadge = document.getElementById('typeStructureScopeBadge');
 
       if (focusedCounty) {
         structureTitle.textContent = `${focusedCounty.name}案件類型結構分析`;
-        structureSubtitle.textContent = `顯示${focusedCounty.name}各案件類型報案／收案比例（${focusedCounty.jurisdiction}）`;
         structureBadge.textContent = focusedCounty.name;
         structureBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300';
       } else {
         structureTitle.textContent = '全國案件類型結構分析';
-        structureSubtitle.textContent = '預設顯示全國各案件類型報案／收案比例；點擊左側地圖或下方表格縣市可切換為該縣市比例';
         structureBadge.textContent = '全國視角';
         structureBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-100 text-blue-800';
       }
-
-      const typeIndScopeBadge = document.getElementById('typeIndictmentScopeBadge');
-      const typeIndSubtitle = document.getElementById('typeIndictmentSubtitle');
-      typeIndScopeBadge.textContent = '全國統計';
-      typeIndScopeBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700';
-      typeIndSubtitle.textContent = '起訴率 = 起訴件數 ÷ 偵查新收案件數；僅呈現 CSV 有同年度、同單位分子與分母的指標。';
 
       document.getElementById('btnToggleIndictmentMode').textContent =
         state.indictmentMode === 'count' ? '絕對件數' : '起訴／定罪率 (%)';
       document.getElementById('btnToggleVerdictMode').textContent =
         state.verdictMode === 'count' ? '絕對件數' : '起訴／定罪率 (%)';
 
-      document.getElementById('activeFilterSummary').innerHTML = `
-        <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-100 text-slate-800 font-semibold">
-          範圍：${focusedCounty ? focusedCounty.name : '全國 22 縣市'}
-        </span>
-        <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-800 font-semibold">
-          案類：${caseTypeLabel}
-        </span>
-      `;
-
-      document.getElementById('jurisdictionNote').textContent = focusedCounty
-        ? `${focusedCounty.name}占全國報案／收案 ${formatPct(focusedCounty.reported, summary.reported)} · 起訴率 ${focusedCounty.indictmentRate.toFixed(1)}% · 有罪科刑率 ${focusedCounty.convictionRate.toFixed(1)}%`
-        : '目前為全國 22 縣市統計視角；點擊地圖、比較圖表或明細列可突顯單一縣市';
     }
 
     function updateKPICards(summary, focusedCounty = null) {
@@ -806,8 +719,6 @@
       document.getElementById('kpiConvictionRate').textContent = `${target.convictionRate.toFixed(1)}%`;
       document.getElementById('kpiConvictionCount').textContent = `(${formatNum(target.guiltyTotal)} 件)`;
 
-      document.getElementById('kpiConvictionBreakdown').textContent =
-        `徒刑／罰金科刑 ${formatPct(target.prisonOrFine, target.judgedTotal)} · 緩刑 ${formatPct(target.probation, target.judgedTotal)} · 無罪／其他 ${formatPct(target.acquittalOrOther, target.judgedTotal)}`;
     }
 
     function renderCharts(metricsList) {
@@ -1007,10 +918,6 @@
       }
 
       const verifiedRates = DB.prosecutionRates.items;
-      document.getElementById('typeIndictmentScopeBadge').textContent = DB.prosecutionRates.meta.period;
-      document.getElementById('typeIndictmentInsights').textContent =
-        '全國統計；選取縣市不會改變此處數值';
-      document.getElementById('caseTypeIndictmentNote').textContent = DB.prosecutionRates.note;
       document.getElementById('caseTypeIndictmentList').innerHTML = verifiedRates
         .map((item) => `
           <div class="w-full px-3 py-2 rounded-xl border bg-white border-slate-200/80">
@@ -1111,27 +1018,6 @@
       });
     }
 
-    function renderDbIndexInfo() {
-      const el = document.getElementById('dbIndexSummary');
-      if (!DB.index || !el) return;
-      const tEntries = Object.entries(DB.index.tables || {});
-      el.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          ${tEntries
-            .map(
-              ([key, info]) => `
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-              <div class="font-bold text-slate-900">${key}（${info.recordCount} 筆）</div>
-              <div class="text-[11px] text-blue-700 font-mono mt-0.5">${info.file}</div>
-              <div class="text-xs text-slate-600 mt-1">${info.description}</div>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
-      `;
-    }
-
     function exportData(format) {
       const { metricsList, summary } = getNationalMetrics();
       const timestamp = new Date().toISOString().slice(0, 10);
@@ -1172,11 +1058,10 @@
         ? metricsList.find((m) => m.id === state.highlightedCounty) || null
         : null;
       renderTaiwanMap(metricsList);
-      updateFilterUI(metricsList, summary);
+      updateFilterUI(metricsList);
       updateKPICards(summary, focusedCounty);
       renderCharts(metricsList);
       renderCountyTable(metricsList);
-      renderDbIndexInfo();
     }
 
     window.__EMBEDDED_DB__ = {
