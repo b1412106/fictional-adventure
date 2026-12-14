@@ -21,6 +21,12 @@
       "primaryKey": "id",
       "recordCount": 22,
       "description": "22縣市各案類報案收案、實際起訴、判決終結（科刑／緩刑／無罪等）與彙總比率"
+    },
+    "prosecution_case_rates": {
+      "file": "database/prosecution_case_rates.json",
+      "primaryKey": "key",
+      "recordCount": 6,
+      "description": "114年全國六類案件同單位收案件數與起訴件數及起訴率"
     }
   },
   "nationalSummary": {
