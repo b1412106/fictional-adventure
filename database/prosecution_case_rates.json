@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "name": "114年全國偵查案件起訴率",
+    "period": "114年（2025年）",
+    "scope": "全國",
+    "unit": "件",
+    "basis": "起訴件數 ÷ 偵查新收案件數",
+    "source": "使用者提供的 taiwan-prosecution-case-basis-v3.csv",
+    "count": 2
+  },
+  "items": [
+    {
+      "key": "overall",
+      "label": "全國偵查案件",
+      "reported": 694824,
+      "indicted": 261812,
+      "indictmentRate": 37.68,
+      "color": "#4F46E5"
+    },
+    {
+      "key": "telecomFraud",
+      "label": "電信網路詐欺",
+      "reported": 165834,
+      "indicted": 84595,
+      "indictmentRate": 51.01,
+      "color": "#D97706"
+    }
+  ],
+  "note": "公共危險、竊盜、傷害、毒品等罪名目前無同年度、同為件數的收案與起訴對照，不推算其起訴率。"
+}

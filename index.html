@@ -363,19 +363,19 @@
       </div>
     </section>
 
-    <!-- 3.5 案件類型與起訴率的關係 -->
-    <section aria-label="案件類型與起訴率的關係" class="bg-white rounded-2xl border-2 border-indigo-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+    <!-- 3.5 可由同單位件數計算的起訴率 -->
+    <section aria-label="全國案件起訴率" class="bg-white rounded-2xl border-2 border-indigo-200/80 shadow-sm p-5 sm:p-6 space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">案件類型與起訴率的關係</h2>
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">案類轉化分析</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">全國案件起訴率（114年）</h2>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">件數口徑</span>
             <span id="typeIndictmentScopeBadge" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
-              全國 22 縣市視角
+              全國統計
             </span>
           </div>
           <p id="typeIndictmentSubtitle" class="text-xs sm:text-sm text-slate-500 mt-1">
-            對照各案件類型的「報案／收案規模」、「實際起訴數」與「起訴率（%）」，隨選定縣市同步更新
+            起訴率 = 起訴件數 ÷ 偵查新收案件數；僅呈現 CSV 有同年度、同單位分子與分母的指標。
           </p>
         </div>
         <div id="typeIndictmentInsights" class="flex flex-wrap items-center gap-2 text-xs"></div>
@@ -384,8 +384,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-7 bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4">
           <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-bold text-slate-800">各案類起訴率（%）與起訴／收案量級對照</h3>
-            <span class="text-[11px] text-slate-500">點擊案類可聯動突顯</span>
+            <h3 class="text-sm font-bold text-slate-800">可驗證的全國起訴率（%）</h3>
+            <span class="text-[11px] text-slate-500">全國年度數據</span>
           </div>
           <div class="relative h-[300px] sm:h-[320px] w-full">
             <canvas id="chartCaseTypeIndictment"></canvas>
@@ -394,10 +394,11 @@
 
         <div class="lg:col-span-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-800">案件類型起訴率明細排行</h3>
-            <span class="text-xs text-slate-500">起訴率 = 起訴數 ÷ 收案數</span>
+            <h3 class="text-sm font-bold text-slate-800">起訴件數／新收件數</h3>
+            <span class="text-xs text-slate-500">單位：件</span>
           </div>
           <div id="caseTypeIndictmentList" class="space-y-2"></div>
+          <p id="caseTypeIndictmentNote" class="text-xs leading-relaxed text-slate-500"></p>
         </div>
       </div>
     </section>
@@ -489,14 +490,16 @@
       caseTypes: 'database/case_types.json',
       mapRegions: 'database/map_regions.json',
       counties: 'database/counties_crime_stats.json',
+      prosecutionRates: 'database/prosecution_case_rates.json',
     };
-    const DB_CACHE_VERSION = '2026-12-13';
+    const DB_CACHE_VERSION = '2026-12-14';
 
     const DB = {
       index: null,
       caseTypes: [],
       mapRegions: [],
       counties: [],
+      prosecutionRates: null,
     };
 
     const state = {
@@ -557,25 +560,28 @@
 
     async function loadDatabase() {
       try {
-        const [idxRes, ctRes, mrRes, coRes] = await Promise.all([
+        const [idxRes, ctRes, mrRes, coRes, prRes] = await Promise.all([
           fetch(`${DB_FILES.index}?v=${DB_CACHE_VERSION}`),
           fetch(`${DB_FILES.caseTypes}?v=${DB_CACHE_VERSION}`),
           fetch(`${DB_FILES.mapRegions}?v=${DB_CACHE_VERSION}`),
           fetch(`${DB_FILES.counties}?v=${DB_CACHE_VERSION}`),
+          fetch(`${DB_FILES.prosecutionRates}?v=${DB_CACHE_VERSION}`),
         ]);
-        if (!idxRes.ok || !ctRes.ok || !mrRes.ok || !coRes.ok) {
+        if (!idxRes.ok || !ctRes.ok || !mrRes.ok || !coRes.ok || !prRes.ok) {
           throw new Error('無法讀取 database 索引或分表檔案');
         }
-        const [idxData, ctData, mrData, coData] = await Promise.all([
+        const [idxData, ctData, mrData, coData, prData] = await Promise.all([
           idxRes.json(),
           ctRes.json(),
           mrRes.json(),
           coRes.json(),
+          prRes.json(),
         ]);
         DB.index = idxData;
         DB.caseTypes = ctData.items || [];
         DB.mapRegions = mrData.items || [];
         DB.counties = coData.counties || [];
+        DB.prosecutionRates = prData;
       } catch (_err) {
         // 若以 file:// 直接開啟且瀏覽器阻擋 fetch，改由內建同源資料備援
         const fallback = window.__EMBEDDED_DB__;
@@ -761,15 +767,9 @@
 
       const typeIndScopeBadge = document.getElementById('typeIndictmentScopeBadge');
       const typeIndSubtitle = document.getElementById('typeIndictmentSubtitle');
-      if (focusedCounty) {
-        typeIndScopeBadge.textContent = `${focusedCounty.name}視角`;
-        typeIndScopeBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300';
-        typeIndSubtitle.textContent = `檢視${focusedCounty.name}各案件類型的報案／收案量、實際起訴數與起訴率（%）差異`;
-      } else {
-        typeIndScopeBadge.textContent = '全國 22 縣市視角';
-        typeIndScopeBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700';
-        typeIndSubtitle.textContent = '對照各案件類型的「報案／收案規模」、「實際起訴數」與「起訴率（%）」，隨選定縣市同步更新';
-      }
+      typeIndScopeBadge.textContent = '全國統計';
+      typeIndScopeBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700';
+      typeIndSubtitle.textContent = '起訴率 = 起訴件數 ÷ 偵查新收案件數；僅呈現 CSV 有同年度、同單位分子與分母的指標。';
 
       document.getElementById('btnToggleIndictmentMode').textContent =
         state.indictmentMode === 'count' ? '絕對件數' : '起訴／定罪率 (%)';
@@ -1006,68 +1006,42 @@
         });
       }
 
-      const sortedByRate = [...typeBreakdown].sort((a, b) => b.indictmentRate - a.indictmentRate);
-      const highestType = sortedByRate[0];
-      const lowestType = sortedByRate[sortedByRate.length - 1];
-      document.getElementById('typeIndictmentInsights').innerHTML = highestType && lowestType
-        ? `
-          <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 font-semibold tabular-nums">
-            起訴率最高：${highestType.label}（${highestType.indictmentRate.toFixed(1)}%）
-          </span>
-          <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 font-semibold tabular-nums">
-            起訴率最低：${lowestType.label}（${lowestType.indictmentRate.toFixed(1)}%）
-          </span>
-        `
-        : '';
-
-      document.getElementById('caseTypeIndictmentList').innerHTML = sortedByRate
-        .map((item) => {
-          const isSelectedType = state.caseType === item.key;
-          const isDimmedType = hasTypeHighlight && !isSelectedType;
-          return `
-            <button type="button" data-type-key="${item.key}" class="type-ind-row w-full text-left px-3 py-2 rounded-xl border transition cursor-pointer ${
-              isSelectedType ? 'bg-indigo-50/90 border-indigo-400' : isDimmedType ? 'opacity-55 border-slate-200/60' : 'bg-white border-slate-200/80'
-            }">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${isDimmedType ? softenHexColor(item.color, 0.35) : item.color};"></span>
-                  <span class="font-bold text-slate-800 truncate">${item.label}</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0 tabular-nums">
-                  <span class="text-slate-500">${formatNum(item.indicted)} / ${formatNum(item.reported)} 件</span>
-                  <span class="font-bold text-indigo-700 w-12 text-right">${item.indictmentRate.toFixed(1)}%</span>
-                </div>
+      const verifiedRates = DB.prosecutionRates.items;
+      document.getElementById('typeIndictmentScopeBadge').textContent = DB.prosecutionRates.meta.period;
+      document.getElementById('typeIndictmentInsights').textContent =
+        '全國統計；選取縣市不會改變此處數值';
+      document.getElementById('caseTypeIndictmentNote').textContent = DB.prosecutionRates.note;
+      document.getElementById('caseTypeIndictmentList').innerHTML = verifiedRates
+        .map((item) => `
+          <div class="w-full px-3 py-2 rounded-xl border bg-white border-slate-200/80">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color};"></span>
+                <span class="font-bold text-slate-800 truncate">${item.label}</span>
               </div>
-              <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mt-1.5">
-                <div class="h-full rounded-full" style="width: ${Math.min(100, Math.max(4, item.indictmentRate))}%; background-color: ${isDimmedType ? softenHexColor(item.color, 0.35) : item.color};"></div>
+              <div class="flex items-center gap-2 shrink-0 tabular-nums">
+                <span class="text-slate-500">${formatNum(item.indicted)} / ${formatNum(item.reported)} 件</span>
+                <span class="font-bold text-indigo-700 w-12 text-right">${item.indictmentRate.toFixed(2)}%</span>
               </div>
-            </button>
-          `;
-        })
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mt-1.5">
+              <div class="h-full rounded-full" style="width: ${Math.min(100, Math.max(4, item.indictmentRate))}%; background-color: ${item.color};"></div>
+            </div>
+          </div>
+        `)
         .join('');
-
-      document.querySelectorAll('.type-ind-row').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.caseType = state.caseType === btn.dataset.typeKey ? 'ALL' : btn.dataset.typeKey;
-          document.getElementById('caseTypeSelect').value = state.caseType;
-          refreshDashboard();
-        });
-      });
-
       if (charts.caseTypeIndictment) charts.caseTypeIndictment.destroy();
       const ctx4 = document.getElementById('chartCaseTypeIndictment');
       if (ctx4 && ctx4.isConnected) {
         charts.caseTypeIndictment = new Chart(ctx4, {
           type: 'bar',
           data: {
-            labels: sortedByRate.map((t) => t.label),
+            labels: verifiedRates.map((item) => item.label),
             datasets: [
               {
                 label: '起訴率 (%)',
-                data: sortedByRate.map((t) => t.indictmentRate),
-                backgroundColor: sortedByRate.map((t) =>
-                  !hasTypeHighlight || state.caseType === t.key ? t.color : softenHexColor(t.color, 0.24)
-                ),
+                data: verifiedRates.map((item) => item.indictmentRate),
+                backgroundColor: verifiedRates.map((item) => item.color),
                 borderRadius: 6,
               },
             ],
@@ -1076,16 +1050,6 @@
             responsive: true,
             maintainAspectRatio: false,
             animation: false,
-            onClick: (_event, elements) => {
-              if (elements && elements.length > 0) {
-                const clickedType = sortedByRate[elements[0].index];
-                if (clickedType) {
-                  state.caseType = state.caseType === clickedType.key ? 'ALL' : clickedType.key;
-                  document.getElementById('caseTypeSelect').value = state.caseType;
-                  refreshDashboard();
-                }
-              }
-            },
             plugins: { legend: { display: false } },
             scales: {
               x: { grid: { display: false } },
