@@ -25,8 +25,8 @@
     "prosecution_case_rates": {
       "file": "database/prosecution_case_rates.json",
       "primaryKey": "key",
-      "recordCount": 2,
-      "description": "114年全國偵查案件與電信網路詐欺，僅列同單位起訴件數／新收件數可計算的起訴率"
+      "recordCount": 6,
+      "description": "114年全國六類案件同單位收案件數與起訴件數及起訴率"
     }
   },
   "nationalSummary": {

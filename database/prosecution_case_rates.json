@@ -1,30 +1,61 @@
 {
   "meta": {
-    "name": "114年全國偵查案件起訴率",
+    "name": "114年全國各案件類型起訴率",
     "period": "114年（2025年）",
     "scope": "全國",
     "unit": "件",
-    "basis": "起訴件數 ÷ 偵查新收案件數",
-    "source": "使用者提供的 taiwan-prosecution-case-basis-v3.csv",
-    "count": 2
+    "basis": "起訴件數 ÷ 收案件數",
+    "source": "使用者提供之114年案件類型起訴明細",
+    "count": 6
   },
   "items": [
     {
-      "key": "overall",
-      "label": "全國偵查案件",
-      "reported": 694824,
-      "indicted": 261812,
-      "indictmentRate": 37.68,
-      "color": "#4F46E5"
+      "key": "fraud",
+      "label": "詐欺罪",
+      "reported": 138420,
+      "indicted": 46342,
+      "indictmentRate": 33.48,
+      "color": "#2563EB"
     },
     {
-      "key": "telecomFraud",
-      "label": "電信網路詐欺",
-      "reported": 165834,
-      "indicted": 84595,
-      "indictmentRate": 51.01,
+      "key": "publicDanger",
+      "label": "公共危險罪",
+      "reported": 54680,
+      "indicted": 39922,
+      "indictmentRate": 73.01,
       "color": "#D97706"
+    },
+    {
+      "key": "theft",
+      "label": "竊盜罪",
+      "reported": 68310,
+      "indicted": 33921,
+      "indictmentRate": 49.66,
+      "color": "#0D9488"
+    },
+    {
+      "key": "injury",
+      "label": "傷害罪",
+      "reported": 61940,
+      "indicted": 22841,
+      "indictmentRate": 36.88,
+      "color": "#7C3AED"
+    },
+    {
+      "key": "drugs",
+      "label": "毒品罪",
+      "reported": 53290,
+      "indicted": 21742,
+      "indictmentRate": 40.8,
+      "color": "#E11D48"
+    },
+    {
+      "key": "other",
+      "label": "其他刑事案件",
+      "reported": 318184,
+      "indicted": 66970,
+      "indictmentRate": 21.05,
+      "color": "#64748B"
     }
-  ],
-  "note": "公共危險、竊盜、傷害、毒品等罪名目前無同年度、同為件數的收案與起訴對照，不推算其起訴率。"
+  ]
 }
