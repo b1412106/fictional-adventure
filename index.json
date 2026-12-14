@@ -1,7 +1,7 @@
 {
   "databaseName": "taiwan_22_counties_judicial_stats_db",
   "version": "1.0.0",
-  "generatedFrom": "台灣22縣市報案收案、案件類型、起訴與判決結果視覺化儀表板",
+  "generatedFrom": "依使用者提供之2025年縣市起訴率及判決結果 CSV 彙整",
   "tables": {
     "case_types": {
       "file": "database/case_types.json",
@@ -20,18 +20,24 @@
       "file": "database/counties_crime_stats.json",
       "primaryKey": "id",
       "recordCount": 22,
-      "description": "22縣市各案類報案收案、實際起訴、判決終結（科刑／緩刑／無罪等）與彙總比率"
+      "description": "22縣市各案類實際收案、起訴與判決結果及依數據計算之比率"
+    },
+    "prosecution_case_rates": {
+      "file": "database/prosecution_case_rates.json",
+      "primaryKey": "key",
+      "recordCount": 6,
+      "description": "由2025年縣市起訴率 CSV 匯總之全國六類案件起訴率"
     }
   },
   "nationalSummary": {
-    "reported": 583205,
-    "indicted": 246814,
-    "prisonOrFine": 161074,
-    "probation": 40995,
-    "guiltyTotal": 202069,
-    "acquittalOrOther": 16643,
-    "judgedTotal": 218712,
-    "indictmentRate": 42.3,
-    "convictionRate": 92.4
+    "reported": 610128,
+    "indicted": 238825,
+    "prisonOrFine": 162707,
+    "probation": 42312,
+    "acquittalOrOther": 17930,
+    "guiltyTotal": 205019,
+    "judgedTotal": 222949,
+    "indictmentRate": 39.1,
+    "convictionRate": 92.0
   }
 }

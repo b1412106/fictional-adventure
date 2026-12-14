@@ -4,57 +4,57 @@
     "period": "114年（2025年）",
     "scope": "全國",
     "unit": "件",
-    "basis": "起訴件數 ÷ 收案件數",
-    "source": "使用者提供之114年案件類型起訴明細",
+    "basis": "各縣市同案件類型起訴件數 ÷ 收案件數後彙總計算",
+    "source": "使用者提供之 indictment_rate_comparison_2025.csv",
     "count": 6
   },
   "items": [
     {
       "key": "fraud",
-      "label": "詐欺罪",
-      "reported": 138420,
-      "indicted": 46342,
-      "indictmentRate": 33.48,
+      "label": "詐欺",
+      "reported": 204991,
+      "indicted": 54089,
+      "indictmentRate": 26.39,
       "color": "#2563EB"
     },
     {
       "key": "publicDanger",
-      "label": "公共危險罪",
-      "reported": 54680,
-      "indicted": 39922,
-      "indictmentRate": 73.01,
+      "label": "公共危險",
+      "reported": 49643,
+      "indicted": 38799,
+      "indictmentRate": 78.16,
       "color": "#D97706"
     },
     {
       "key": "theft",
-      "label": "竊盜罪",
-      "reported": 68310,
-      "indicted": 33921,
-      "indictmentRate": 49.66,
+      "label": "竊盜",
+      "reported": 76085,
+      "indicted": 32061,
+      "indictmentRate": 42.14,
       "color": "#0D9488"
     },
     {
       "key": "injury",
-      "label": "傷害罪",
-      "reported": 61940,
-      "indicted": 22841,
-      "indictmentRate": 36.88,
+      "label": "傷害",
+      "reported": 55875,
+      "indicted": 18015,
+      "indictmentRate": 32.24,
       "color": "#7C3AED"
     },
     {
       "key": "drugs",
-      "label": "毒品罪",
-      "reported": 53290,
-      "indicted": 21742,
-      "indictmentRate": 40.8,
+      "label": "毒品",
+      "reported": 47833,
+      "indicted": 30163,
+      "indictmentRate": 63.06,
       "color": "#E11D48"
     },
     {
       "key": "other",
       "label": "其他刑事案件",
-      "reported": 318184,
-      "indicted": 66970,
-      "indictmentRate": 21.05,
+      "reported": 175701,
+      "indicted": 65698,
+      "indictmentRate": 37.39,
       "color": "#64748B"
     }
   ]
